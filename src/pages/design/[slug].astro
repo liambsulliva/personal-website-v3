@@ -1,13 +1,12 @@
 ---
-import { getCollection, render } from "astro:content";
+import { render } from "astro:content";
 import WriteupLayout from "../../layouts/WriteupLayout.astro";
 import { mdxComponents } from "../../components/writeup/index";
-import { hasWriteup } from "../../lib/content";
+import { writeupPaths } from "../../lib/content";
 import { tocFromBody } from "../../lib/toc";
 
 export async function getStaticPaths() {
-  const projects = await getCollection("projects", (p) => p.data.wing === "design");
-  return projects.filter(hasWriteup).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+  return writeupPaths("design");
 }
 
 const { entry } = Astro.props;
