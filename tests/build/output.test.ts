@@ -66,6 +66,7 @@ describe.skipIf(!BUILT)(`Prerendered output (${TARGET})`, () => {
     for (const page of [
       "index.html",
       "404.html",
+      "maintenance/index.html",
       "me/index.html",
       "career/index.html",
       "engineering/index.html",
