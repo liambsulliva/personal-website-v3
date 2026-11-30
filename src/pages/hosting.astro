@@ -1,0 +1,56 @@
+---
+/**
+ * /hosting, laid out like /me. Placeholder copy for Liam to rewrite. Keep the
+ * setup vague on purpose: a city, never hardware, addresses or providers.
+ */
+import SubpageLayout from "../layouts/SubpageLayout.astro";
+import Icon from "../components/icons/Icon.astro";
+---
+
+<SubpageLayout
+  title="Hosting - Liam Sullivan"
+  description="Where this site runs, roughly."
+  showHeading={false}
+  hasTrail
+>
+  <div
+    class="flex w-full flex-col items-center gap-8 overflow-clip px-6 py-6 md:flex-row md:items-start md:justify-center md:gap-16 md:px-16 md:py-12"
+    data-name="Content"
+  >
+    <div class="flex w-full max-w-[680px] min-w-0 flex-col items-start gap-6" data-name="Prose">
+      <div class="flex items-center gap-[14px]" data-name="heading">
+        <h1 class="m-0 text-[40px] leading-[1.1] font-bold text-smoke md:text-[56px]">Hosting</h1>
+        <span class="flex items-center p-[2px] text-smoke" aria-hidden="true">
+          <Icon name="server" class="hosting-heading-icon" />
+        </span>
+      </div>
+
+      <p class="hosting-prose">This site lives far from a data center.</p>
+      <p class="hosting-prose">
+        The pages and photos you see here come from a custom server host in my adopted hometown, Pittsburgh, PA.
+      </p>
+      <p class="hosting-prose">
+        When I finish editing a set of photos, I manually publish them to that server so they show up here.
+      </p>
+      <p class="hosting-prose">
+        If a page loads slowly or not at all, I may be in the middle of changing something or rolling out a new update, so please be patient!
+      </p>
+    </div>
+  </div>
+</SubpageLayout>
+
+<style>
+  @media (min-width: 768px) {
+    :global(.hosting-heading-icon) {
+      width: 48px !important;
+      height: 48px !important;
+    }
+  }
+  .hosting-prose {
+    margin: 0;
+    width: 100%;
+    font-size: 18px;
+    line-height: 26px;
+    color: var(--fg);
+  }
+</style>

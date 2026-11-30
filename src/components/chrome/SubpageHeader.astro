@@ -16,9 +16,11 @@ interface Props {
   titled?: boolean;
   /** Titles to show instead of the URL's path */
   crumbs?: { label: string; href: string }[];
+  /** Mirror the URL in the breadcrumb; defaults to on for section pages */
+  hasTrail?: boolean;
 }
 
-const { section, titled = false, crumbs } = Astro.props;
+const { section, titled = false, crumbs, hasTrail = Boolean(section) } = Astro.props;
 ---
 
 <header
@@ -26,8 +28,8 @@ const { section, titled = false, crumbs } = Astro.props;
   data-name="Header"
 >
   <div class="flex w-full items-center justify-between gap-4" data-name="bar">
-    <!-- Section pages mirror their URL; section-less pages (404) show the name alone. -->
-    <Breadcrumb path={section ? Astro.url.pathname : undefined} crumbs={crumbs} />
+    <!-- Section pages mirror their URL; section-less pages (404) show the name alone unless they opt in. -->
+    <Breadcrumb path={hasTrail ? Astro.url.pathname : undefined} crumbs={crumbs} />
     <nav class="hidden items-start md:flex" aria-label="Sections" data-name="compact-nav">
       {
         SECTIONS.map((item) => (

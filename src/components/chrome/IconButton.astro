@@ -7,6 +7,8 @@ import Icon from "../icons/Icon.astro";
 
 interface Props {
   icon?: string;
+  /** Glyph size in px; 24 by default. Smaller for glyphs that fill their frame */
+  iconSize?: number;
   label: string;
   href?: string;
   external?: boolean;
@@ -17,7 +19,7 @@ interface Props {
   attrs?: Record<string, string>;
 }
 
-const { icon, label, href, external, action, class: className, attrs = {} } = Astro.props;
+const { icon, iconSize, label, href, external, action, class: className, attrs = {} } = Astro.props;
 const actionAttrs =
   action === "theme"
     ? { "data-theme-toggle": "" }
@@ -39,7 +41,7 @@ const linkAttrs = href
     {...attrs}
   >
     <span class="icon-button__glyph">
-      {icon ? <Icon name={icon} /> : <slot name="icon" />}
+      {icon ? <Icon name={icon} size={iconSize} /> : <slot name="icon" />}
     </span>
   </Tag>
   <span
