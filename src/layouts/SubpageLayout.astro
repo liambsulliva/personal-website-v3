@@ -22,9 +22,11 @@ interface Props {
   showHeading?: boolean;
   subheading?: string;
   back?: { href: string; label: string };
+  /** Breadcrumb trail for a page outside the sections (hosting) */
+  hasTrail?: boolean;
 }
 
-const { title, description, canonicalPath, ogUrl, ogImage, section, crumbs, heading, headingColor, showHeading, subheading, back } = Astro.props;
+const { title, description, canonicalPath, ogUrl, ogImage, section, crumbs, heading, headingColor, showHeading, subheading, back, hasTrail } = Astro.props;
 // The Me variant omits the title row; so do pages with nothing to title.
 const titled = (showHeading ?? section !== "me") && Boolean(heading ?? section);
 // Section accent for in-page labels (SectionLabel eyebrow); write-ups set their own.
@@ -34,7 +36,7 @@ const wing = section ? sectionByKey(section).color : undefined;
 <RootLayout title={title} description={description} canonicalPath={canonicalPath} ogUrl={ogUrl} ogImage={ogImage}>
   <slot name="head" slot="head" />
   <div class="flex min-h-dvh flex-col">
-    <SubpageHeader section={section} titled={titled} crumbs={crumbs} />
+    <SubpageHeader section={section} titled={titled} crumbs={crumbs} hasTrail={hasTrail ?? Boolean(section)} />
     <!-- Content is clamped to the /me row (400 + 64 + 680 + 2 × 64 gutters); chrome stays full-bleed. -->
     <main id="main" tabindex="-1" class="mx-auto flex w-full max-w-[1272px] flex-[1_0_auto] flex-col outline-none" style={wing && `--wing:${wing}`}>
       {titled && <PageTitle section={section} title={heading} color={headingColor} subtitle={subheading} back={back} />}

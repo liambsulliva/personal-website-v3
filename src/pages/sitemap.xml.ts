@@ -5,7 +5,7 @@ import { hasWriteup } from "../lib/content";
 // Public HTML routes, trailing-slashed to match the built canonicals. Wings
 // are listed by hand; write-ups come from the entries collection so a new
 // MDX body shows up here without a second edit.
-const WINGS = ["/", "/me/", "/career/", "/engineering/", "/design/", "/photography/", "/writing/"];
+const WINGS = ["/", "/me/", "/career/", "/engineering/", "/design/", "/photography/", "/writing/", "/hosting/"];
 
 export const GET: APIRoute = async ({ site }) => {
   const writeups = (await getCollection("entries", ({ data }) => !data.hidden))
