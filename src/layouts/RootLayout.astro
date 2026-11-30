@@ -16,12 +16,14 @@ interface Props {
    *  keeps its `?tag=`), and an image other than the banner. */
   ogUrl?: string;
   ogImage?: string;
+  /** Pages that only make sense when something else is wrong (maintenance). */
+  noindex?: boolean;
 }
 
 const DEFAULT_DESCRIPTION =
   "Developer, designer, photographer, and a few other things picked up along the way.";
 
-const { title = "Liam Sullivan", description = DEFAULT_DESCRIPTION, canonicalPath, ogUrl, ogImage: ogImageOverride } =
+const { title = "Liam Sullivan", description = DEFAULT_DESCRIPTION, canonicalPath, ogUrl, ogImage: ogImageOverride, noindex = false } =
   Astro.props;
 // Canonical and share URLs are absolute; without `site`, fall back to the request origin.
 const origin = Astro.site ?? Astro.url;
@@ -55,7 +57,7 @@ const criticalFontFaces = [
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content="Liam Sullivan" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />
     <link rel="canonical" href={canonical} />
     {CRITICAL_FONTS.map((href) => (
       <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />

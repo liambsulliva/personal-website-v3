@@ -24,16 +24,17 @@ interface Props {
   back?: { href: string; label: string };
   /** Breadcrumb trail for a page outside the sections (hosting) */
   hasTrail?: boolean;
+  noindex?: boolean;
 }
 
-const { title, description, canonicalPath, ogUrl, ogImage, section, crumbs, heading, headingColor, showHeading, subheading, back, hasTrail } = Astro.props;
+const { title, description, canonicalPath, ogUrl, ogImage, section, crumbs, heading, headingColor, showHeading, subheading, back, hasTrail, noindex } = Astro.props;
 // The Me variant omits the title row; so do pages with nothing to title.
 const titled = (showHeading ?? section !== "me") && Boolean(heading ?? section);
 // Section accent for in-page labels (SectionLabel eyebrow); write-ups set their own.
 const wing = section ? sectionByKey(section).color : undefined;
 ---
 
-<RootLayout title={title} description={description} canonicalPath={canonicalPath} ogUrl={ogUrl} ogImage={ogImage}>
+<RootLayout title={title} description={description} canonicalPath={canonicalPath} ogUrl={ogUrl} ogImage={ogImage} noindex={noindex}>
   <slot name="head" slot="head" />
   <div class="flex min-h-dvh flex-col">
     <SubpageHeader section={section} titled={titled} crumbs={crumbs} hasTrail={hasTrail ?? Boolean(section)} />
