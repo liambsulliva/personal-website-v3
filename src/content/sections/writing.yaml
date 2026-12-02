@@ -5,10 +5,9 @@
 sections:
   - key: substack
     heading: Articles
-    layout: grid-2-wide
+    layout: grid-3
     sort: custom
     order:
-      - fractional-authorship-and-the-digital
       - wtf-is-up-with-comic-sans-in-pittsburgh
       - the-license-is-a-paper-tiger
       - english-is-the-new-frontier
