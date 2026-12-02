@@ -59,7 +59,7 @@ const showMetaBar = Boolean(data.tools?.length || articleMeta || hasButtons);
   heading={data.title}
   subheading={data.subtitle ?? data.description}
 >
-  <div class="writeup flex w-full flex-col items-center gap-8 px-6 pt-8 pb-16 md:px-16" style={`--wing:${wing.color}`}>
+  <div class="writeup flex w-full flex-col items-center gap-12 px-6 pt-8 pb-16 md:px-16" style={`--wing:${wing.color}`}>
     <div class:list={["flex w-full max-w-[900px] flex-col", isArticleBar ? "gap-3.5" : "gap-8"]}>
       <div class="w-full" data-name="hero">
         {
@@ -132,7 +132,7 @@ const showMetaBar = Boolean(data.tools?.length || articleMeta || hasButtons);
 
     {
       meta.length > 0 && (
-        <dl class="m-0 flex w-full max-w-[900px] flex-col items-stretch gap-4 pt-4 sm:flex-row sm:items-center" data-name="project-info">
+        <dl class="m-0 flex w-full max-w-[900px] flex-col items-stretch gap-4 sm:flex-row sm:items-center" data-name="project-info">
           {meta.map((column, index) => (
             <>
               {index > 0 && <span class="h-px w-full shrink-0 bg-border sm:h-14 sm:w-px" aria-hidden="true" />}
