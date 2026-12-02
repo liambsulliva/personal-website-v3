@@ -19,6 +19,7 @@ import PhoneMockup from "../../src/components/writeup/PhoneMockup.astro";
 import SectionHeading from "../../src/components/writeup/SectionHeading.astro";
 import Callout from "../../src/components/writeup/Callout.astro";
 import SwitchHud from "../../src/components/writeup/SwitchHud.astro";
+import Video from "../../src/components/writeup/Video.astro";
 import Logomark from "../../src/components/chrome/Logomark.astro";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -436,5 +437,31 @@ describe("ProgressiveImage (photography islands)", () => {
     expect(html).toContain('alt="Featured photo 1"');
     expect(html).toMatch(/<img[^>]*class="[^"]*opacity-100/);
     expect(html).not.toMatch(/<img[^>]*class="[^"]*opacity-0/);
+  });
+});
+
+describe("Video", () => {
+  it("renders a Cloudinary video with controls and poster for seeded ids", async () => {
+    const html = await container.renderToString(Video, {
+      props: {
+        id: "site/entries/the-license-is-a-paper-tiger/melee-vita",
+        label: "Melee on PS Vita",
+      },
+    });
+    expect(html).toContain("<video");
+    expect(html).toContain("controls");
+    expect(html).toContain('aria-label="Melee on PS Vita"');
+    expect(html).toContain("/video/upload/f_auto:video,q_auto/site/entries/the-license-is-a-paper-tiger/melee-vita.mp4");
+    expect(html).toContain("poster=");
+  });
+
+  it("omits the video tag when the id is missing from the manifest", async () => {
+    const html = await container.renderToString(Video, {
+      props: {
+        id: "site/entries/not-uploaded-yet",
+        label: "Missing clip",
+      },
+    });
+    expect(html).not.toContain("<video");
   });
 });

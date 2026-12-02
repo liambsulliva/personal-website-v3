@@ -17,6 +17,7 @@ import { cloudName } from "./serverEnv";
 export const CLOUD_NAME: string = cloudName();
 
 const BASE = `https://res.cloudinary.com/${CLOUD_NAME}/image/upload`;
+const VIDEO_BASE = `https://res.cloudinary.com/${CLOUD_NAME}/video/upload`;
 
 export type Crop = "fill" | "limit";
 
@@ -72,6 +73,10 @@ export function cldTransform({
 
 export const cldUrl = (id: string, options: CldOptions = {}) =>
   `${BASE}/${cldTransform(options)}/${id}`;
+
+export const cldVideoUrl = (id: string) => `${VIDEO_BASE}/f_auto:video,q_auto/${id}.mp4`;
+
+export const cldVideoPoster = (id: string) => `${VIDEO_BASE}/so_0,f_auto,q_auto/${id}.jpg`;
 
 /** Re-transform a full secure_url from the API (photography). */
 export const cldFromSecureUrl = (secureUrl: string, options: CldOptions = {}) =>

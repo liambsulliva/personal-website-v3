@@ -8,6 +8,7 @@ sections:
     layout: grid-2-wide
     sort: custom
     order:
+      - wtf-is-up-with-comic-sans-in-pittsburgh
       - the-license-is-a-paper-tiger
       - english-is-the-new-frontier
   - key: cooking
