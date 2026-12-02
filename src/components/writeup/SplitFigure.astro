@@ -12,7 +12,7 @@ const { id, alt, caption, width = 192 } = Astro.props;
 ---
 
 <div class="flex w-full flex-col gap-4 md:flex-row md:items-start md:gap-8">
-  <figure class="writeup-figure flex shrink-0 flex-col gap-2" style={`width:min(100%, ${width}px)`}>
+  <figure class="writeup-figure flex shrink-0 flex-col gap-3" style={`width:min(100%, ${width}px)`}>
     <Img id={id} alt={alt} sizes={`${width}px`} />
     {caption && <figcaption class="writeup-caption">{caption}</figcaption>}
   </figure>

@@ -14,7 +14,7 @@ const ratio = assetRatio(id);
 const slotted = Astro.slots.has("default") ? await Astro.slots.render("default") : "";
 ---
 
-<figure class="writeup-figure flex w-full min-w-0 flex-col gap-2">
+<figure class="writeup-figure flex w-full min-w-0 flex-col gap-3">
   <div class="w-full overflow-hidden rounded-card bg-skeleton" style={`aspect-ratio:${ratio}`}>
     {
       !missing && (
