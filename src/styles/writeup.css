@@ -164,24 +164,24 @@
   margin: 0;
 }
 
-.writeup-article > blockquote:not(.blockquote),
-.writeup-flow > blockquote:not(.blockquote) {
+.writeup-article blockquote:not(.blockquote),
+.writeup-flow blockquote:not(.blockquote) {
   margin-bottom: 0;
   width: 100%;
-  border-left: 2px solid var(--border);
-  background: var(--card);
+  border-left: 2px solid var(--wing);
+  background: color-mix(in srgb, var(--wing) 4%, transparent);
   padding: 16px;
 }
-.writeup-article > blockquote:not(.blockquote) p,
-.writeup-flow > blockquote:not(.blockquote) p {
+.writeup-article blockquote:not(.blockquote) p,
+.writeup-flow blockquote:not(.blockquote) p {
   margin: 0;
   font-size: 20px;
   line-height: 1.45;
   font-weight: 500;
   color: var(--fg);
 }
-.writeup-article > blockquote:not(.blockquote) p + p,
-.writeup-flow > blockquote:not(.blockquote) p + p {
+.writeup-article blockquote:not(.blockquote) p + p,
+.writeup-flow blockquote:not(.blockquote) p + p {
   margin-top: 12px;
 }
 

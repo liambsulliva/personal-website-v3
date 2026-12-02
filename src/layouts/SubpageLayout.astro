@@ -30,8 +30,8 @@ interface Props {
 const { title, description, canonicalPath, ogUrl, ogImage, section, crumbs, heading, headingColor, showHeading, subheading, back, hasTrail, noindex } = Astro.props;
 // The Me variant omits the title row; so do pages with nothing to title.
 const titled = (showHeading ?? section !== "me") && Boolean(heading ?? section);
-// Section accent for in-page labels (SectionLabel eyebrow); write-ups set their own.
-const wing = section ? sectionByKey(section).color : undefined;
+// Section accent for in-page labels and blockquotes; write-ups set their own.
+const wing = section ? sectionByKey(section).color : headingColor;
 ---
 
 <RootLayout title={title} description={description} canonicalPath={canonicalPath} ogUrl={ogUrl} ogImage={ogImage} noindex={noindex}>

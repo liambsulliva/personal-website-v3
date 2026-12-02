@@ -183,6 +183,16 @@ body {
   outline-offset: 2px;
 }
 
+@layer base {
+  blockquote:not(.blockquote) {
+    margin: 0;
+    width: 100%;
+    border-left: 2px solid var(--wing);
+    background: color-mix(in srgb, var(--wing) 4%, transparent);
+    padding: 16px;
+  }
+}
+
 /* Monochrome Figma glyph, inlined in currentColor (icons/Icon.astro). */
 .glyph {
   display: block;
