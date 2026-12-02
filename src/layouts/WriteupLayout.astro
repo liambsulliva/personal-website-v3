@@ -10,6 +10,7 @@ import SubpageLayout from "./SubpageLayout.astro";
 import Badge from "../components/cards/Badge.astro";
 import WriteupButton from "../components/writeup/WriteupButton.astro";
 import CldImage from "../components/media/CldImage.astro";
+import Icon from "../components/icons/Icon.astro";
 import { sectionByKey } from "../lib/sections";
 import { formatFullDate, readingTime } from "../lib/content";
 import type { TocItem } from "../lib/toc";
@@ -45,6 +46,7 @@ const articleMeta =
         readTime: readingTime(entry.body),
       }
     : null;
+const isArticleBar = Boolean(!data.tools?.length && articleMeta);
 const showMetaBar = Boolean(data.tools?.length || articleMeta || hasButtons);
 
 ---
@@ -79,11 +81,20 @@ const showMetaBar = Boolean(data.tools?.length || articleMeta || hasButtons);
 
     {
       showMetaBar && (
-        <div class="flex w-full max-w-[900px] flex-col items-start gap-4 md:flex-row md:items-center md:justify-between" data-name="tools-and-buttons">
-          <div class="flex flex-wrap items-center gap-2" data-name="badges">
+        <div
+          class:list={[
+            "flex w-full max-w-[900px]",
+            isArticleBar
+              ? "flex-row items-center justify-between gap-3"
+              : "flex-col items-start gap-4 md:flex-row md:items-center md:justify-between",
+            isArticleBar && (islandHero || heroId) && "-mt-6",
+          ]}
+          data-name="tools-and-buttons"
+        >
+          <div class:list={["flex items-center gap-2", isArticleBar ? "shrink-0" : "flex-wrap"]} data-name="badges">
             {data.tools?.map((tool) => <Badge label={tool} />)}
-            {!data.tools?.length && articleMeta && (
-              <p class="m-0 flex flex-wrap items-center gap-2 text-[15px] leading-[1.4] text-muted" data-name="article-meta">
+            {isArticleBar && articleMeta && (
+              <p class="m-0 flex items-center gap-2 text-[15px] leading-[1.4] whitespace-nowrap text-muted" data-name="article-meta">
                 {articleMeta.kind && <span>{articleMeta.kind}</span>}
                 {articleMeta.kind && articleMeta.date && <span aria-hidden="true">•</span>}
                 {articleMeta.date && (
@@ -95,9 +106,23 @@ const showMetaBar = Boolean(data.tools?.length || articleMeta || hasButtons);
             )}
           </div>
           {hasButtons && (
-            <div class="flex shrink-0 items-center gap-4" data-name="buttons">
+            <div class:list={["flex items-center gap-4", isArticleBar ? "min-w-0 justify-end" : "shrink-0"]} data-name="buttons">
               {data.github && <WriteupButton href={data.github} variant="secondary" label="GitHub" />}
-              {data.href && <WriteupButton href={data.href} variant="primary" label={hrefLabel} />}
+              {data.href &&
+                (isArticleBar ? (
+                  <a
+                    href={data.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={hrefLabel}
+                    class="article-source-link inline-flex min-w-0 max-w-full items-center gap-1.5 text-[15px] leading-[1.4] font-medium"
+                  >
+                    <span class="truncate">{hrefLabel}</span>
+                    <Icon name="external-link" size={14} />
+                  </a>
+                ) : (
+                  <WriteupButton href={data.href} variant="primary" label={hrefLabel} />
+                ))}
             </div>
           )}
         </div>
@@ -143,6 +168,14 @@ const showMetaBar = Boolean(data.tools?.length || articleMeta || hasButtons);
 </SubpageLayout>
 
 <style>
+  .article-source-link {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--wing) 60%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: color var(--motion-fast) var(--ease-out);
+  }
   .toc-link {
     transition: color var(--motion-fast) var(--ease-out);
   }
@@ -150,6 +183,9 @@ const showMetaBar = Boolean(data.tools?.length || articleMeta || hasButtons);
     color: var(--wing);
   }
   @media (hover: hover) {
+    .article-source-link:hover {
+      color: var(--wing);
+    }
     .toc-link:hover {
       color: var(--fg);
     }
