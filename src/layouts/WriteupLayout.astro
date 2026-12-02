@@ -60,74 +60,75 @@ const showMetaBar = Boolean(data.tools?.length || articleMeta || hasButtons);
   subheading={data.subtitle ?? data.description}
 >
   <div class="writeup flex w-full flex-col items-center gap-8 px-6 pt-8 pb-16 md:px-16" style={`--wing:${wing.color}`}>
-    <div class="w-full max-w-[900px]" data-name="hero">
+    <div class:list={["flex w-full max-w-[900px] flex-col", isArticleBar ? "gap-3" : "gap-8"]}>
+      <div class="w-full" data-name="hero">
+        {
+          islandHero ? (
+            <slot name="hero" />
+          ) : heroId && (
+            <CldImage
+              id={heroId}
+              alt={data.title}
+              aspect="15:7"
+              sizes="(min-width: 1028px) 900px, 100vw"
+              loading="eager"
+              fetchpriority="high"
+              bare={data.heroFit === "contain"}
+              class="rounded-card"
+            />
+          )
+        }
+      </div>
+
       {
-        islandHero ? (
-          <slot name="hero" />
-        ) : heroId && (
-          <CldImage
-            id={heroId}
-            alt={data.title}
-            aspect="15:7"
-            sizes="(min-width: 1028px) 900px, 100vw"
-            loading="eager"
-            fetchpriority="high"
-            bare={data.heroFit === "contain"}
-            class="rounded-card"
-          />
+        showMetaBar && (
+          <div
+            class:list={[
+              "flex w-full",
+              isArticleBar
+                ? "flex-row items-center justify-between gap-3"
+                : "flex-col items-start gap-4 md:flex-row md:items-center md:justify-between",
+            ]}
+            data-name="tools-and-buttons"
+          >
+            <div class:list={["flex items-center gap-2", isArticleBar ? "shrink-0" : "flex-wrap"]} data-name="badges">
+              {data.tools?.map((tool) => <Badge label={tool} />)}
+              {isArticleBar && articleMeta && (
+                <p class="m-0 flex items-center gap-2 text-[15px] leading-[1.4] whitespace-nowrap text-muted" data-name="article-meta">
+                  {articleMeta.kind && <span>{articleMeta.kind}</span>}
+                  {articleMeta.kind && articleMeta.date && <span aria-hidden="true">•</span>}
+                  {articleMeta.date && (
+                    <time datetime={articleMeta.date.toISOString().slice(0, 10)}>{formatFullDate(articleMeta.date)}</time>
+                  )}
+                  {(articleMeta.kind || articleMeta.date) && articleMeta.readTime && <span aria-hidden="true">•</span>}
+                  {articleMeta.readTime && <span>{articleMeta.readTime}</span>}
+                </p>
+              )}
+            </div>
+            {hasButtons && (
+              <div class:list={["flex items-center gap-4", isArticleBar ? "min-w-0 justify-end" : "shrink-0"]} data-name="buttons">
+                {data.github && <WriteupButton href={data.github} variant="secondary" label="GitHub" />}
+                {data.href &&
+                  (isArticleBar ? (
+                    <a
+                      href={data.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={hrefLabel}
+                      class="article-source-link inline-flex min-w-0 max-w-full items-center gap-1.5 text-[15px] leading-[1.4] font-medium"
+                    >
+                      <span class="truncate">{hrefLabel}</span>
+                      <Icon name="external-link" size={14} />
+                    </a>
+                  ) : (
+                    <WriteupButton href={data.href} variant="primary" label={hrefLabel} />
+                  ))}
+              </div>
+            )}
+          </div>
         )
       }
     </div>
-
-    {
-      showMetaBar && (
-        <div
-          class:list={[
-            "flex w-full max-w-[900px]",
-            isArticleBar
-              ? "flex-row items-center justify-between gap-3"
-              : "flex-col items-start gap-4 md:flex-row md:items-center md:justify-between",
-            isArticleBar && (islandHero || heroId) && "-mt-[18px]",
-          ]}
-          data-name="tools-and-buttons"
-        >
-          <div class:list={["flex items-center gap-2", isArticleBar ? "shrink-0" : "flex-wrap"]} data-name="badges">
-            {data.tools?.map((tool) => <Badge label={tool} />)}
-            {isArticleBar && articleMeta && (
-              <p class="m-0 flex items-center gap-2 text-[15px] leading-[1.4] whitespace-nowrap text-muted" data-name="article-meta">
-                {articleMeta.kind && <span>{articleMeta.kind}</span>}
-                {articleMeta.kind && articleMeta.date && <span aria-hidden="true">•</span>}
-                {articleMeta.date && (
-                  <time datetime={articleMeta.date.toISOString().slice(0, 10)}>{formatFullDate(articleMeta.date)}</time>
-                )}
-                {(articleMeta.kind || articleMeta.date) && articleMeta.readTime && <span aria-hidden="true">•</span>}
-                {articleMeta.readTime && <span>{articleMeta.readTime}</span>}
-              </p>
-            )}
-          </div>
-          {hasButtons && (
-            <div class:list={["flex items-center gap-4", isArticleBar ? "min-w-0 justify-end" : "shrink-0"]} data-name="buttons">
-              {data.github && <WriteupButton href={data.github} variant="secondary" label="GitHub" />}
-              {data.href &&
-                (isArticleBar ? (
-                  <a
-                    href={data.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title={hrefLabel}
-                    class="article-source-link inline-flex min-w-0 max-w-full items-center gap-1.5 text-[15px] leading-[1.4] font-medium"
-                  >
-                    <span class="truncate">{hrefLabel}</span>
-                    <Icon name="external-link" size={14} />
-                  </a>
-                ) : (
-                  <WriteupButton href={data.href} variant="primary" label={hrefLabel} />
-                ))}
-            </div>
-          )}
-        </div>
-      )
-    }
 
     {
       meta.length > 0 && (
