@@ -60,7 +60,7 @@ const showMetaBar = Boolean(data.tools?.length || articleMeta || hasButtons);
   subheading={data.subtitle ?? data.description}
 >
   <div class="writeup flex w-full flex-col items-center gap-8 px-6 pt-8 pb-16 md:px-16" style={`--wing:${wing.color}`}>
-    <div class:list={["flex w-full max-w-[900px] flex-col", isArticleBar ? "gap-3" : "gap-8"]}>
+    <div class:list={["flex w-full max-w-[900px] flex-col", isArticleBar ? "gap-4" : "gap-8"]}>
       <div class="w-full" data-name="hero">
         {
           islandHero ? (
