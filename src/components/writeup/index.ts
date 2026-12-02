@@ -23,6 +23,7 @@ import BeforeAfter from "./BeforeAfter.astro";
 import ProsConsCard from "./ProsConsCard.astro";
 import PhoneMockup from "./PhoneMockup.astro";
 import FigmaEmbed from "./FigmaEmbed.astro";
+import Video from "./Video.astro";
 
 export const mdxComponents = {
   SectionHeading,
@@ -49,4 +50,5 @@ export const mdxComponents = {
   ProsConsCard,
   PhoneMockup,
   FigmaEmbed,
+  Video,
 };

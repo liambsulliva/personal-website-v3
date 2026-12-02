@@ -11,6 +11,7 @@ import Badge from "../components/cards/Badge.astro";
 import WriteupButton from "../components/writeup/WriteupButton.astro";
 import CldImage from "../components/media/CldImage.astro";
 import { sectionByKey } from "../lib/sections";
+import { formatFullDate, readingTime } from "../lib/content";
 import type { TocItem } from "../lib/toc";
 import type { CollectionEntry } from "astro:content";
 
@@ -31,6 +32,20 @@ const meta = [
 ].filter((column) => column.items && column.items.length > 0);
 const hasButtons = Boolean(data.github || data.href);
 const heroId = data.hero ?? data.image;
+const hrefLabel = data.href?.includes("substack.com")
+  ? "Read on Substack"
+  : data.wing === "writing"
+    ? "Read Original"
+    : "Live Demo";
+const articleMeta =
+  meta.length === 0 && (data.date || data.kind)
+    ? {
+        kind: data.kind,
+        date: data.date,
+        readTime: readingTime(entry.body),
+      }
+    : null;
+const showMetaBar = Boolean(data.tools?.length || articleMeta || hasButtons);
 
 ---
 
@@ -40,7 +55,7 @@ const heroId = data.hero ?? data.image;
   section={data.wing}
   back={{ href: `/${data.wing}`, label: wing.label }}
   heading={data.title}
-  subheading={data.subtitle}
+  subheading={data.subtitle ?? data.description}
 >
   <div class="writeup flex w-full flex-col items-center gap-8 px-6 pt-8 pb-16 md:px-16" style={`--wing:${wing.color}`}>
     <div class="w-full max-w-[900px]" data-name="hero">
@@ -63,15 +78,26 @@ const heroId = data.hero ?? data.image;
     </div>
 
     {
-      (data.tools?.length || hasButtons) && (
+      showMetaBar && (
         <div class="flex w-full max-w-[900px] flex-col items-start gap-4 md:flex-row md:items-center md:justify-between" data-name="tools-and-buttons">
-          <div class="flex flex-wrap items-start gap-2" data-name="badges">
+          <div class="flex flex-wrap items-center gap-2" data-name="badges">
             {data.tools?.map((tool) => <Badge label={tool} />)}
+            {!data.tools?.length && articleMeta && (
+              <p class="m-0 flex flex-wrap items-center gap-2 text-[15px] leading-[1.4] text-muted" data-name="article-meta">
+                {articleMeta.kind && <span>{articleMeta.kind}</span>}
+                {articleMeta.kind && articleMeta.date && <span aria-hidden="true">•</span>}
+                {articleMeta.date && (
+                  <time datetime={articleMeta.date.toISOString().slice(0, 10)}>{formatFullDate(articleMeta.date)}</time>
+                )}
+                {(articleMeta.kind || articleMeta.date) && articleMeta.readTime && <span aria-hidden="true">•</span>}
+                {articleMeta.readTime && <span>{articleMeta.readTime}</span>}
+              </p>
+            )}
           </div>
           {hasButtons && (
             <div class="flex shrink-0 items-center gap-4" data-name="buttons">
               {data.github && <WriteupButton href={data.github} variant="secondary" label="GitHub" />}
-              {data.href && <WriteupButton href={data.href} variant="primary" label="Live Demo" />}
+              {data.href && <WriteupButton href={data.href} variant="primary" label={hrefLabel} />}
             </div>
           )}
         </div>
@@ -96,7 +122,7 @@ const heroId = data.hero ?? data.image;
       )
     }
 
-    <div class="flex w-full max-w-[980px] items-start gap-[52px]" data-name="Body">
+    <div class="flex w-full max-w-[980px] items-start justify-center gap-[52px]" data-name="Body">
       <article class="writeup-article w-full max-w-[760px] min-w-0 flex-1" data-name="Article">
         <slot />
       </article>

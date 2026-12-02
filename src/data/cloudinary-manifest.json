@@ -19,6 +19,14 @@
     "width": 256,
     "height": 256
   },
+  "site/entries/fractional-authorship-and-the-digital/cover": {
+    "width": 825,
+    "height": 413
+  },
+  "site/entries/fractional-authorship-and-the-digital/decomp-progress": {
+    "width": 1600,
+    "height": 1090
+  },
   "site/entries/kingdra-redesign/kingdra-redesign": {
     "width": 1708,
     "height": 1488
@@ -35,9 +43,21 @@
     "width": 3024,
     "height": 1500
   },
+  "site/entries/the-license-is-a-paper-tiger/mario-kart-vita": {
+    "width": 1600,
+    "height": 1371
+  },
+  "site/entries/the-license-is-a-paper-tiger/melee-vita": {
+    "width": 1920,
+    "height": 1080
+  },
   "site/entries/wtf-is-up-with-comic-sans-in-pittsburgh/img-0351": {
     "width": 4032,
     "height": 3024
+  },
+  "site/entries/wtf-is-up-with-comic-sans-in-pittsburgh/loafers-bread-co": {
+    "width": 1600,
+    "height": 1200
   },
   "site/me/portrait": {
     "width": 3024,

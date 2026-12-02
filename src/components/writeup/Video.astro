@@ -1,0 +1,35 @@
+---
+/** Cloudinary-hosted video figure for write-ups (radius/card). */
+import { assetRatio, assetSize, cldVideoPoster, cldVideoUrl } from "../../lib/cloudinary";
+
+interface Props {
+  id: string;
+  label: string;
+  caption?: string;
+}
+
+const { id, label, caption } = Astro.props;
+const missing = !assetSize(id);
+const ratio = assetRatio(id);
+const slotted = Astro.slots.has("default") ? await Astro.slots.render("default") : "";
+---
+
+<figure class="writeup-figure flex w-full min-w-0 flex-col gap-2">
+  <div class="w-full overflow-hidden rounded-card bg-skeleton" style={`aspect-ratio:${ratio}`}>
+    {
+      !missing && (
+        <video
+          src={cldVideoUrl(id)}
+          poster={cldVideoPoster(id)}
+          controls
+          playsinline
+          preload="metadata"
+          aria-label={label}
+          class="block h-full w-full object-cover"
+        />
+      )
+    }
+  </div>
+  {caption && <figcaption class="writeup-caption">{caption}</figcaption>}
+  {!caption && slotted && <figcaption class="writeup-caption" set:html={slotted} />}
+</figure>
