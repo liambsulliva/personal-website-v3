@@ -31,6 +31,9 @@ export default defineConfig({
   site: "https://liambsullivan.com",
   trailingSlash: "ignore",
   devToolbar: { enabled: false },
+  // Astro 7's "jsx" default drops the spaces between inline elements, which
+  // glues hero and card copy together ("AnalystatPNC").
+  compressHTML: true,
   // slashSafeRedirects rewrites .vercel/output, which only the Vercel build writes.
   integrations: [react(), svelte(), mdx(), ...(onNode ? [] : [slashSafeRedirects()]), criticalCss()],
   markdown: {
