@@ -323,7 +323,6 @@
 .case-study-card__icon {
   color: var(--wing);
 }
-.case-study-card__icon :global(svg),
 .case-study-card__icon svg {
   display: block;
   width: 24px;
