@@ -2,8 +2,8 @@
 // deployed site would, with only the network mocked (WordPress + Cloudinary).
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { loadRenderers } from "astro:container";
-import { getContainerRenderer as reactRenderer } from "@astrojs/react";
-import { getContainerRenderer as svelteRenderer } from "@astrojs/svelte";
+import { getContainerRenderer as reactRenderer } from "@astrojs/react/container-renderer";
+import { getContainerRenderer as svelteRenderer } from "@astrojs/svelte/container-renderer";
 
 type Rendered = { status: number; body: string };
 type PageModule = { default: unknown; getStaticPaths?: () => Promise<Array<{ params: Record<string, string>; props?: Record<string, unknown> }>> };

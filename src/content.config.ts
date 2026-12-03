@@ -1,4 +1,5 @@
-import { defineCollection, z } from "astro:content";
+import { defineCollection } from "astro:content";
+import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 
 /** Career: rendered as Figma TimelineRow (35:370). */
@@ -14,7 +15,7 @@ const career = defineCollection({
     logo: z.string().optional(), // Cloudinary public_id (site/career/*)
     // One-color wordmark that disappears on the dark field: render it white there.
     whiteLogoOnDark: z.boolean().default(false),
-    href: z.string().url(),
+    href: z.url(),
     order: z.number().default(0),
     badges: z.array(z.string()).default([]), // tools used on the job
   }),
@@ -41,7 +42,7 @@ const entries = defineCollection({
     date: z.coerce.date().optional(),
     href: z.string().optional(), // card link without a write-up; the write-up's demo button with one
     external: z.boolean().default(true),
-    github: z.string().url().optional(),
+    github: z.url().optional(),
     image: z.string().optional(),
     hero: z.string().optional(), // write-up hero when different from image
     heroFit: z.enum(["cover", "contain"]).default("cover"), // contain: transparent art, no crop or frame
@@ -74,7 +75,7 @@ const sections = defineCollection({
           order: z.array(z.string()).default([]), // custom order (entry slugs)
         }),
       )
-      .refine((list) => new Set(list.map((s) => s.key)).size === list.length, { message: "section keys must be unique" }),
+      .refine((list) => new Set(list.map((s) => s.key)).size === list.length, { error: "section keys must be unique" }),
   }),
 });
 
@@ -96,7 +97,7 @@ const albums = defineCollection({
       count: z.number().int().positive(),
       photos: z.array(z.string()).min(1),
     })
-    .refine((album) => album.count === album.photos.length, { message: "count must match photos" }),
+    .refine((album) => album.count === album.photos.length, { error: "count must match photos" }),
 });
 
 export const collections = { career, entries, sections, albums };
