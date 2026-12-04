@@ -17,6 +17,22 @@ const FULL_DATE = new Intl.DateTimeFormat("en-US", {
 export const pieceMeta = (kind: string | undefined, date: Date | undefined, full = false) =>
   [kind, date && (full ? FULL_DATE : MONTH_YEAR).format(date)].filter(Boolean).join(" • ");
 
+/** Formatted publication date in UTC ("Dec 1, 2026"). */
+export const formatFullDate = (date: Date) => FULL_DATE.format(date);
+
+/** Estimated reading time for an MDX body, stripping JSX tags and markdown links. */
+export function readingTime(body: string | undefined): string | undefined {
+  if (!body) return undefined;
+  const plain = body
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/[`*_>#~-]/g, " ")
+    .trim();
+  if (!plain) return undefined;
+  const words = plain.split(/\s+/).length;
+  return `${Math.max(1, Math.round(words / 220))} min read`;
+}
+
 /** Every card's meta line: kind and month, or the first three badges when there's neither. */
 export const entryMeta = (entry: Entry) =>
   pieceMeta(entry.data.kind, entry.data.date) || entry.data.badges.slice(0, 3).join(" • ");

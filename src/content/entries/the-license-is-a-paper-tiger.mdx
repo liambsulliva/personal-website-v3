@@ -1,11 +1,61 @@
 ---
 title: The License is a Paper Tiger.
+subtitle: The code is now everyone’s... and no one’s.
 description: The code is now everyone’s... and no one’s.
 wing: writing
 section: substack
 kind: Blog
 date: 2026-10-07
 href: https://liambsulliva.substack.com/p/the-license-is-a-paper-tiger
-external: true
 image: site/pieces/writing/substack/5732019e-9485-4df8-bc50-65ddc7089a79-648x470
 ---
+
+At the turn of the millennium, there was some music platform called [Napster](https://en.wikipedia.org/wiki/Napster). Don’t ask me how I know, the millennials told me so.
+
+Napster was a piece of software that gained notoriety for allowing people to steal shit. Mostly songs. The internet was starting to get a [lot faster](https://www.ntia.gov/sites/default/files/data/dn/html/Chapter4.htm) at that time, and people started to realize that instead of buying albums, it was easier to just download the songs they wanted from other people for free.
+
+This was a big deal at that time. Remember that if you wanted to listen to a specific song, you needed to go to your local record store and look for the CD that the album existed on. If the track was particularly niche, good luck trying to find the disc it’s on.
+
+With Napster, as long as some other dude on the internet had a song and was willing to share, you were golden.
+
+This led to an explosion of piracy. [26.4 million people used Napster at its peak.](https://www.theguardian.com/music/2019/may/31/napster-twenty-years-music-revolution) This was a huge problem for labels. Metallica sued. The Recording Industry Association of America sought $15,000 in damages per song. It was bad. Napster [shuttered its doors](https://www.rollingstone.com/music/music-news/napster-files-for-bankruptcy-246468/) in 2002, just two years after the service launched. Legal had them by the balls.
+
+But this isn’t about Napster.
+
+In 2005, a piece of software called [uTorrent](https://en.wikipedia.org/wiki/%CE%9CTorrent) was released. It blew up essentially overnight. It was the Amazon of piracy, and not the Amazon [that sold books](https://phys.org/news/2017-06-amazoncom-sold-retail-giant.html). You could use it to download movies, TV shows, and most importantly, *software*.
+
+uTorrent’s creator, Bram Cohen, knew better than to follow in the footsteps of Napster. The protocol was built in such a way that any downloaded piece of software was [sourced by multiple people](https://www.reddit.com/r/explainlikeimfive/comments/10bl0sb/eli5_how_do_torrents_work/). Your app was chunked into tiny little pieces, such that each piece would come from a different “seeder”. Your computer, the “client”, would download all of these pieces and reassemble them into the file you wanted.
+
+By this point, the internet had effectively solved the distribution problem of piracy. Not only could any program you wanted be copied in seconds, but it was also ran through a network that would obfuscate where it came from. This diffused any form of legal responsibility. If you wanted to prosecute someone for illegally distributing software, you may as well have been litigating the wind.
+
+But corporations had an ace. They could build the software to [check itself for stealing](https://en.wikipedia.org/wiki/Digital_rights_management). This works because the code that runs on your computer is not the same code that the programmer wrote.
+
+When a developer writes code, they write in high-level languages (like C++ and Java) that syntactically resemble English. But computers can’t intrinsically understand this code. Computers use [compilers](https://en.wikipedia.org/wiki/Compiler) to break these steps down into a soup of 1s and 0s for the CPU to execute. When a company ships a product, they only ship these binaries. Because why would they ship their special sauce for you to copy and tweak?
+
+For decades, this was their ultimate gatekeeping tool. The underlying machine code was so sticky and complex that it was near-indecipherable by humans without manually guessing and checking. The bigger the program, the bigger the lift.
+
+It got even worse when corporations began to force their software to connect to the internet. By this point, software running on your computer was checking company databases and locking down the product before you could even begin to work. The software chained itself to corporate servers before you had the chance to peer inside.
+
+But AI has removed that human bottleneck.
+
+The game modding scene has been on fire over the last few weeks. So many new projects have popped up that it’s damn near impossible to keep up with them all. [Mario injected into Elden Ring](https://github.com/deltarooo/er-mario), [Super Smash Bros Melee reaching 100% byte-matching](https://github.com/doldecomp/melee). We’re drinking from the firehose here.
+
+<Video id="site/entries/the-license-is-a-paper-tiger/melee-vita" label="Super Smash Bros. Melee running natively on a PlayStation Vita" />
+
+GPT-6 Astra has enabled human beings to reassemble binaries at [completely unprecedented accuracy](https://www.reddit.com/r/StopKillingGames/comments/1wz6e0w/with_the_lastest_ai_advancements_games_can_now_be/). It is night and day compared to the manual guess-and-check methods of the past.
+
+Corporations are already responding with [aggressive DMCA takedowns](https://www.thegamer.com/ai-vibecoded-decompilations-takedown-fallout-mw2-dmca/), but the cat is already out of the bag. At least torrenting enabled lawyers to go after [indexing sites](https://edition.cnn.com/2009/TECH/04/17/sweden.piracy.jail/index.html). What are you going to do here, go after Anthropic?
+
+Let’s bring this to its logical end. When LLMs get good enough to turn binary 0s and 1s into code that looks like it was effectively made by a human, all software becomes [open source](https://en.wikipedia.org/wiki/Open-source_software).
+
+<Figure id="site/entries/the-license-is-a-paper-tiger/mario-kart-vita" alt="Mario Kart Wii's 3DS port running on a PlayStation Vita" caption="Mario Kart Wii’s 3DS port running natively on my PS Vita. What a time to be alive." />
+
+[Decompilers have existed for decades](https://decompilation.wiki/decompilers/dec-history-1/), but none could *reconstruct intent*. They were purely deterministic systems that would turn turn the machine code back into high-level code with the same logic, but without the ability to understand the context of the data and name the variables accordingly.
+
+Is it still possible to host products in the cloud? Sure, but not everything can be. Software that draw heavily from system resources (like games and creative software) need tight integration with the hardware, and need low level access to the user’s hardware to be run effectively.
+
+Corporations can add all of the fancy layers and security checks they want, but as soon as a human can reverse-engineer that machine code to be readable, they can prune out those checks as they see fit.
+
+So when Photoshop gets stolen, forked, and re-made [(oh wait, it already has!)](https://tenzen.studio/photon/) what then?
+
+The license it stands on becomes no more than a paper tiger torn to shreds.

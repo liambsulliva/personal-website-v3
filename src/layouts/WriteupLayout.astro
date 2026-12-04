@@ -10,7 +10,9 @@ import SubpageLayout from "./SubpageLayout.astro";
 import Badge from "../components/cards/Badge.astro";
 import WriteupButton from "../components/writeup/WriteupButton.astro";
 import CldImage from "../components/media/CldImage.astro";
+import Icon from "../components/icons/Icon.astro";
 import { sectionByKey } from "../lib/sections";
+import { formatFullDate, readingTime } from "../lib/content";
 import type { TocItem } from "../lib/toc";
 import type { CollectionEntry } from "astro:content";
 
@@ -31,6 +33,21 @@ const meta = [
 ].filter((column) => column.items && column.items.length > 0);
 const hasButtons = Boolean(data.github || data.href);
 const heroId = data.hero ?? data.image;
+const hrefLabel = data.href?.includes("substack.com")
+  ? "Read on Substack"
+  : data.wing === "writing"
+    ? "Read Original"
+    : "Live Demo";
+const articleMeta =
+  meta.length === 0 && (data.date || data.kind)
+    ? {
+        kind: data.kind,
+        date: data.date,
+        readTime: readingTime(entry.body),
+      }
+    : null;
+const isArticleBar = Boolean(!data.tools?.length && articleMeta);
+const showMetaBar = Boolean(data.tools?.length || articleMeta || hasButtons);
 
 ---
 
@@ -40,47 +57,82 @@ const heroId = data.hero ?? data.image;
   section={data.wing}
   back={{ href: `/${data.wing}`, label: wing.label }}
   heading={data.title}
-  subheading={data.subtitle}
+  subheading={data.subtitle ?? data.description}
 >
-  <div class="writeup flex w-full flex-col items-center gap-8 px-6 pt-8 pb-16 md:px-16" style={`--wing:${wing.color}`}>
-    <div class="w-full max-w-[900px]" data-name="hero">
+  <div class="writeup flex w-full flex-col items-center gap-16 px-6 pt-8 pb-16 md:px-16" style={`--wing:${wing.color}`}>
+    <div class:list={["flex w-full max-w-[900px] flex-col", isArticleBar ? "gap-3.5" : "gap-8"]}>
+      <div class="w-full" data-name="hero">
+        {
+          islandHero ? (
+            <slot name="hero" />
+          ) : heroId && (
+            <CldImage
+              id={heroId}
+              alt={data.title}
+              aspect="15:7"
+              sizes="(min-width: 1028px) 900px, 100vw"
+              loading="eager"
+              fetchpriority="high"
+              bare={data.heroFit === "contain"}
+              class="rounded-card"
+            />
+          )
+        }
+      </div>
+
       {
-        islandHero ? (
-          <slot name="hero" />
-        ) : heroId && (
-          <CldImage
-            id={heroId}
-            alt={data.title}
-            aspect="15:7"
-            sizes="(min-width: 1028px) 900px, 100vw"
-            loading="eager"
-            fetchpriority="high"
-            bare={data.heroFit === "contain"}
-            class="rounded-card"
-          />
+        showMetaBar && (
+          <div
+            class:list={[
+              "flex w-full",
+              isArticleBar
+                ? "flex-row items-center justify-between gap-3"
+                : "flex-col items-start gap-4 md:flex-row md:items-center md:justify-between",
+            ]}
+            data-name="tools-and-buttons"
+          >
+            <div class:list={["flex items-center gap-2", isArticleBar ? "shrink-0" : "flex-wrap"]} data-name="badges">
+              {data.tools?.map((tool) => <Badge label={tool} />)}
+              {isArticleBar && articleMeta && (
+                <p class="m-0 flex items-center gap-2 text-[15px] leading-[1.4] whitespace-nowrap text-muted" data-name="article-meta">
+                  {articleMeta.kind && <span>{articleMeta.kind}</span>}
+                  {articleMeta.kind && articleMeta.date && <span aria-hidden="true">•</span>}
+                  {articleMeta.date && (
+                    <time datetime={articleMeta.date.toISOString().slice(0, 10)}>{formatFullDate(articleMeta.date)}</time>
+                  )}
+                  {(articleMeta.kind || articleMeta.date) && articleMeta.readTime && <span aria-hidden="true">•</span>}
+                  {articleMeta.readTime && <span>{articleMeta.readTime}</span>}
+                </p>
+              )}
+            </div>
+            {hasButtons && (
+              <div class:list={["flex items-center gap-4", isArticleBar ? "min-w-0 justify-end" : "shrink-0"]} data-name="buttons">
+                {data.github && <WriteupButton href={data.github} variant="secondary" label="GitHub" />}
+                {data.href &&
+                  (isArticleBar ? (
+                    <a
+                      href={data.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={hrefLabel}
+                      class="article-source-link inline-flex min-w-0 max-w-full items-center gap-1.5 text-[15px] leading-[1.4] font-medium"
+                    >
+                      <span class="truncate">{hrefLabel}</span>
+                      <Icon name="external-link" size={14} />
+                    </a>
+                  ) : (
+                    <WriteupButton href={data.href} variant="primary" label={hrefLabel} />
+                  ))}
+              </div>
+            )}
+          </div>
         )
       }
     </div>
 
     {
-      (data.tools?.length || hasButtons) && (
-        <div class="flex w-full max-w-[900px] flex-col items-start gap-4 md:flex-row md:items-center md:justify-between" data-name="tools-and-buttons">
-          <div class="flex flex-wrap items-start gap-2" data-name="badges">
-            {data.tools?.map((tool) => <Badge label={tool} />)}
-          </div>
-          {hasButtons && (
-            <div class="flex shrink-0 items-center gap-4" data-name="buttons">
-              {data.github && <WriteupButton href={data.github} variant="secondary" label="GitHub" />}
-              {data.href && <WriteupButton href={data.href} variant="primary" label="Live Demo" />}
-            </div>
-          )}
-        </div>
-      )
-    }
-
-    {
       meta.length > 0 && (
-        <dl class="m-0 flex w-full max-w-[900px] flex-col items-stretch gap-4 pt-4 sm:flex-row sm:items-center" data-name="project-info">
+        <dl class="m-0 flex w-full max-w-[900px] flex-col items-stretch gap-4 sm:flex-row sm:items-center" data-name="project-info">
           {meta.map((column, index) => (
             <>
               {index > 0 && <span class="h-px w-full shrink-0 bg-border sm:h-14 sm:w-px" aria-hidden="true" />}
@@ -96,7 +148,7 @@ const heroId = data.hero ?? data.image;
       )
     }
 
-    <div class="flex w-full max-w-[980px] items-start gap-[52px]" data-name="Body">
+    <div class="flex w-full max-w-[980px] items-start justify-center gap-[52px]" data-name="Body">
       <article class="writeup-article w-full max-w-[760px] min-w-0 flex-1" data-name="Article">
         <slot />
       </article>
@@ -105,7 +157,7 @@ const heroId = data.hero ?? data.image;
           <nav class="sticky top-8 hidden w-[168px] shrink-0 flex-col items-start gap-[10px] lg:flex" aria-label="Contents" data-toc>
             <p class="m-0 text-[13px] leading-[1.3] font-bold text-muted">CONTENTS</p>
             {toc.map((item) => (
-              <a href={`#${item.id}`} class="toc-link text-[14px] leading-[1.4] whitespace-nowrap text-muted no-underline" data-toc-link={item.id}>
+              <a href={`#${item.id}`} class="toc-link text-[14px] leading-[1.4] text-muted no-underline" data-toc-link={item.id}>
                 {item.label}
               </a>
             ))}
@@ -117,6 +169,14 @@ const heroId = data.hero ?? data.image;
 </SubpageLayout>
 
 <style>
+  .article-source-link {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--wing) 60%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: color var(--motion-fast) var(--ease-out);
+  }
   .toc-link {
     transition: color var(--motion-fast) var(--ease-out);
   }
@@ -124,6 +184,9 @@ const heroId = data.hero ?? data.image;
     color: var(--wing);
   }
   @media (hover: hover) {
+    .article-source-link:hover {
+      color: var(--wing);
+    }
     .toc-link:hover {
       color: var(--fg);
     }

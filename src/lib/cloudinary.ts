@@ -69,6 +69,13 @@ export function cldTransform({
 export const cldUrl = (id: string, options: CldOptions = {}) =>
   `${IMAGE_BASE}/${cldTransform(options)}/${id}`;
 
+// Video stays on Cloudinary until the image service can serve it.
+const VIDEO_BASE = "https://res.cloudinary.com/dt2qxjurf/video/upload";
+
+export const cldVideoUrl = (id: string) => `${VIDEO_BASE}/f_auto:video,q_auto/${id}.mp4`;
+
+export const cldVideoPoster = (id: string) => `${VIDEO_BASE}/so_0,f_auto,q_auto/${id}.jpg`;
+
 /** Re-transform a full secure_url from the API (photography). */
 export const cldFromSecureUrl = (secureUrl: string, options: CldOptions = {}) =>
   secureUrl.replace("/upload/", `/upload/${cldTransform(options)}/`);

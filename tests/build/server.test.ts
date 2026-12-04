@@ -381,4 +381,46 @@ describe.skipIf(!RUN)("Node server (server.mjs over dist/)", () => {
   it("made no outbound request the stub doesn't know", () => {
     expect(calls().filter((call) => call.upstream === "refused")).toEqual([]);
   });
+
+  it("exits with code 0 on SIGTERM even with an idle keep-alive connection", async () => {
+    const exitPort = await freePort();
+    const child = spawn(process.execPath, ["--import", join(ROOT, "tests/build/upstream-stub.mjs"), ENTRY], {
+      cwd: ROOT,
+      env: {
+        PATH: process.env.PATH,
+        HOST: "127.0.0.1",
+        PORT: String(exitPort),
+        CLOUDINARY_CLOUD_NAME: "stub-cloud",
+        SITE_SHA: TEST_SHA,
+        ...SECRETS,
+        UPSTREAM_LOG: join(scratch, "upstream-sigterm.log"),
+      },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    const exited = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolve) => {
+      child.once("exit", (code, signal) => resolve({ code, signal }));
+    });
+    try {
+      const deadline = Date.now() + 20_000;
+      for (;;) {
+        try {
+          const status = await new Promise<number>((resolve, reject) => {
+            const req = httpRequest({ host: "127.0.0.1", port: exitPort, path: "/healthz", headers: { connection: "keep-alive" } }, (res) => {
+              res.resume();
+              res.on("end", () => resolve(res.statusCode ?? 0));
+            });
+            req.on("error", reject);
+            req.end();
+          });
+          if (status === 200) break;
+        } catch {}
+        if (Date.now() > deadline) throw new Error("sigterm test server did not start");
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      child.kill("SIGTERM");
+      expect(await exited).toEqual({ code: 0, signal: null });
+    } finally {
+      if (child.exitCode === null) child.kill("SIGKILL");
+    }
+  });
 });

@@ -6,8 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { loadRenderers } from "astro:container";
-import { getContainerRenderer as reactRenderer } from "@astrojs/react";
-import { getContainerRenderer as svelteRenderer } from "@astrojs/svelte";
+import { getContainerRenderer as reactRenderer } from "@astrojs/react/container-renderer";
+import { getContainerRenderer as svelteRenderer } from "@astrojs/svelte/container-renderer";
 
 type Rendered = { status: number; body: string };
 type PageModule = { default: unknown; getStaticPaths?: () => Promise<Array<{ params: Record<string, string>; props?: Record<string, unknown> }>> };
@@ -64,18 +64,22 @@ export async function renderRoute(route: string): Promise<Rendered> {
     return { status: res.status, body: await res.text() };
   }
   const dynamic = path.match(/^\/(engineering|design|writing)\/([^/]+)$/);
-  const key = dynamic ? `/${dynamic[1]}/[slug]` : path;
+  const album = path.match(/^\/photography\/(.+)$/);
+  const key = dynamic ? `/${dynamic[1]}/[slug]` : album ? "/photography" : path;
   const load = PAGES[key];
   if (!load) throw new Error(`No page mapped for ${route}`);
   const mod = await load();
   let props: Record<string, unknown> | undefined;
-  let params: Record<string, string> | undefined;
+  let params: Record<string, string> | undefined = album ? { path: album[1]! } : undefined;
   if (dynamic) {
     const match = (await mod.getStaticPaths!()).find((p) => p.params.slug === dynamic[2]);
     if (!match) return { status: 404, body: "" };
     ({ params, props } = match);
   }
   const c = await getContainer();
-  const body = await c.renderToString(mod.default as never, { params, props, request: new Request(url) });
-  return { status: 200, body: normalize(body) };
+  const res = await c.renderToResponse(mod.default as never, { params, props, request: new Request(url) });
+  // Followed as a browser would (an old ?album= link).
+  const location = res.headers.get("location");
+  if (location) return renderRoute(location);
+  return { status: res.status, body: normalize(await res.text()) };
 }

@@ -1,9 +1,12 @@
 ---
 import ThemeButton from "./ThemeButton.astro";
 import MotionButton from "./MotionButton.astro";
+import IconButton from "./IconButton.astro";
 ---
 
 <div class="flex items-start" data-name="Controls">
   <ThemeButton />
   <MotionButton />
+  <!-- The server glyph is two solid boxes that fill its frame; 20px reads the same size as the open sun and bolt. -->
+  <IconButton icon="server" iconSize={20} label="Hosting" href="/hosting" />
 </div>

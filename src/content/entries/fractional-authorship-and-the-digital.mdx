@@ -1,0 +1,73 @@
+---
+title: Fractional Authorship and the Digital IKEA Effect
+subtitle: 'On game decompilation, and what it means to “make” something.'
+description: 'On game decompilation, and what it means to “make” something.'
+wing: writing
+section: substack
+kind: Blog
+date: 2026-12-01
+href: https://liambsulliva.substack.com/p/fractional-authorship-and-the-digital
+image: site/entries/fractional-authorship-and-the-digital/cover
+badges: []
+featured: true
+---
+
+You know how people say that material goods are never as valuable as experiences?
+
+I took that to heart growing up. It has informed the way I live, breathe, and function. I’m not especially frugal, but the bulk of my spending goes to tickets, travel, and booze (don’t ask me how I know 😭).
+
+And I think it has leaked into how I approach my career too. At least, to some extent. I like to build, first and foremost. I like being able to see the fruits of my labor come to fruition in the form of a product or a website that people will actually use and benefit from.
+
+A little under 2 months ago, I published an article to this Substack that explored the [legal Pandora’s Box](/writing/the-license-is-a-paper-tiger) that modern agentic language models have surfaced. In it, I argued:
+
+> “Computers use compilers to break [code] down into a soup of 1s and 0s for the CPU to execute. When a company ships a product, they only ship these binaries. Because why would they ship their special sauce for you to copy and tweak?
+>
+> …AI has removed that human bottleneck.“
+
+After shipping that article, I felt two distinct things: A.) the urge to put my money where my mouth was, and B.) a mountain of curiosity to see how easily it could be done.
+
+So I spun up a [little side-project](https://github.com/liambsulliva/ghost-trick-vita). One where I used using a bunch of little AI agents to help me reverse engineer one of my favorite visual novel/puzzle hybrid games growing up, [Ghost Trick: Phantom Detective](https://en.wikipedia.org/wiki/Ghost_Trick:_Phantom_Detective).
+
+And “put my money where my mouth was” I did. This got really expensive.
+
+<Figure id="site/entries/fractional-authorship-and-the-digital/cover" alt="Ghost Trick: Phantom Detective scene in the junkyard" />
+
+This game was an easy target for a few reasons:
+
+- **It’s niche.** It only sold in the ballpark of 100,000 copies here in North America when it initially released on the DS, which is a shame, because (I believe) it is a masterclass in puzzle game design and has a lovely story.
+- **It’s old.** The game was released in 2010, well before digital game distribution was common and studios were focused on digital theft. The system architecture was limited, so the game could not afford to ship with fancy anti-tampering tools.
+- **It’s predictable.** While its engine is proprietary, it is entirely 2D and leans heavily on its animation and art direction. This makes it relatively lightweight in terms of code. The game follows very predictable branching paths that cluster around its script, sprites, and audio.
+
+Seeing that a lot of these new decompilation projects are AI-assisted, I thought “fuck it, I’ll give it a shot.” I took a systems software class in college and I came out of it with a degree… screw it, what’s the worst that could happen?
+
+Imagine my shock when it actually worked.
+
+<Figure id="site/entries/fractional-authorship-and-the-digital/decomp-progress" alt="Ghost Trick: Phantom Detective decompilation progress treemap showing 8,572 of 8,572 functions matched at 100.00%" />
+
+For those not in the loop, this kind of project used to take YEARS. I spun up Claude and it did it in 8 days (with reasonable oversight). This code-only copy of the game is entirely 1:1 with the original game, just with its copyrighted assets stripped. It is 100% legal and kosher.
+
+While AI has relatively plateaued in the knowledge sphere (at PhD level, so still pretty damn good), it has completely popped off in the coding space in the last couple months. If a project has testable requirements, a clear goal, and a reasonably knowledgable human orchestrator, Opus 5.5 can do damn near anything right now.
+
+Yes, I do have a computer science degree. Yes, I have done my own reverse-engineering before. My systems software class required us to look at x86-64 assembly code and “defuse a bomb” in C. So I’m not going in blind. On the other hand, I’m fully aware of the fact that *I did not build this*! Not from scratch, anyway. The script? Not mine. The vector art? Nada. I am not going to take credit for something that is just stealing existing binaries and making them malleable enough for human consumption.
+
+But then that begs the question: If I didn’t make it, who the hell do I give the credit to?
+
+[The IKEA Effect](https://en.wikipedia.org/wiki/IKEA_effect) is a well-studied psychological phenomenon that describes how people tend to place a higher value on things that they have done themselves, even if the actual product they create is of lower quality than if the product was bought wholesale.
+
+It’s what makes people throw together their own turkey sandwiches instead of booking it to Jersey Mike’s. It’s what makes [Mike Tomlin invest thousands of hours into Minecraft to build his own personal city](https://www.youtube.com/watch?v=_h_pQ1-5iQg).
+
+People just love *making their own shit*. It feels personal, and it feels satisfying.
+
+But when you buy an IKEA nightstand and assemble it, did you really “make” it?
+
+Well, yeah, sort of. You bought a package with slabs of wood and screws and you followed a set of pictures to put it together, but you didn’t chop down the tree, you didn’t paint and sand the wood, and you didn’t cut the screws.
+
+You can see how this line of thinking can turn reductive pretty quick.
+
+Everything is “inspired” in some sort of way. AI’s outputs are mired in parrotted gibberish, but it would be a mistake to think that humans don’t do that too. We pick up habits from our parents that shape the rest of our subconscious lives. Grapple with ephemeral traumas like they’re etched into our bones. It’s human nature.
+
+Ascribing code authorship to AI is like saying that storms author their own lightning. It’s an [emergent property](https://en.wikipedia.org/wiki/Emergence) of the system. But emergence doesn’t absolve us from the need to list a creator. Coding in passive voice gives you *license* to choose where that boundary of creation lies.
+
+Eventually, we collectively need to decide where this new [ship of theseus](https://en.wikipedia.org/wiki/Ship_of_Theseus) is going to dock. Because if we don’t, it is looking like the “winners” are going to be the first movers who stake their idea in GitHub first. And those people, much like the version of me who worked on this project, will barely have *any fucking idea* what they’re doing.
+
+So maybe it’s high time we think about that.

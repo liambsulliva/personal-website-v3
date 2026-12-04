@@ -4,12 +4,12 @@
 // edited during a Vitest run, so the contract runner reads src/content on
 // every call instead. Entries are validated by the real collection schemas
 // from src/content.config.ts, ids follow the glob loader's (path without the
-// extension), and YAML is parsed with js-yaml as Astro does — so a page sees
+// extension), and YAML is parsed with `yaml` as Astro does — so a page sees
 // exactly what it would after a rebuild. `render()` returns an empty Content:
 // write-up bodies are checked separately (MDX compile + TOC).
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import yaml from "js-yaml";
+import { parse as yamlParse } from "yaml";
 import { z } from "astro/zod";
 import { createComponent, render as html } from "astro/runtime/server/index.js";
 
@@ -22,8 +22,11 @@ const EXTENSIONS: Record<string, RegExp> = {
   career: /\.(ya?ml|md)$/,
 };
 
+// The options @astrojs/internal-helpers/yaml gives the glob loader.
+const parseYaml = (text: string): unknown => yamlParse(text, { customTags: ["timestamp"], merge: true, schema: "core" });
+
 type Entry = { id: string; collection: string; data: Record<string, unknown>; body?: string; filePath: string };
-type CollectionConfig = { schema: z.ZodTypeAny };
+type CollectionConfig = { schema: z.ZodType };
 
 let config: Record<string, CollectionConfig> | null = null;
 async function collections() {
@@ -42,9 +45,9 @@ const walk = (dir: string): string[] =>
 function parse(text: string, path: string) {
   if (/\.mdx?$/.test(path)) {
     const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
-    return { data: (m ? yaml.load(m[1]!) : {}) as Record<string, unknown>, body: m ? m[2]! : text };
+    return { data: (m ? parseYaml(m[1]!) : {}) as Record<string, unknown>, body: m ? m[2]! : text };
   }
-  return { data: (yaml.load(text) ?? {}) as Record<string, unknown>, body: undefined };
+  return { data: (parseYaml(text) ?? {}) as Record<string, unknown>, body: undefined };
 }
 
 export async function getCollection(name: string, filter?: (entry: Entry) => unknown) {

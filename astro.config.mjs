@@ -2,6 +2,7 @@ import { defineConfig, envField } from "astro/config";
 import react from "@astrojs/react";
 import svelte from "@astrojs/svelte";
 import mdx from "@astrojs/mdx";
+import { unified } from "@astrojs/markdown-remark";
 import vercel from "@astrojs/vercel";
 import node from "@astrojs/node";
 import tailwindcss from "@tailwindcss/vite";
@@ -30,16 +31,20 @@ export default defineConfig({
   site: "https://liambsullivan.com",
   trailingSlash: "ignore",
   devToolbar: { enabled: false },
+  // Astro 7's "jsx" default drops the spaces between inline elements, which
+  // glues hero and card copy together ("AnalystatPNC").
+  compressHTML: true,
   // slashSafeRedirects rewrites .vercel/output, which only the Vercel build writes.
   integrations: [react(), svelte(), mdx(), ...(onNode ? [] : [slashSafeRedirects()]), criticalCss()],
   markdown: {
+    // Astro 7 defaults to Sätteri, which can't run rehype plugins.
+    processor: unified({
+      rehypePlugins: [[rehypeExternalLinks, { target: "_blank", rel: ["noopener", "noreferrer"] }]],
+    }),
     shikiConfig: {
       themes: { light: "github-light", dark: "github-dark-default" },
       wrap: false,
     },
-    rehypePlugins: [
-      [rehypeExternalLinks, { target: "_blank", rel: ["noopener", "noreferrer"] }],
-    ],
   },
   // Standalone, not middleware: its handler serves dist/client before the app.
   // server.mjs imports that handler with autostart off and wraps it.

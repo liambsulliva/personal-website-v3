@@ -26,6 +26,7 @@
 @property --accent-photography { syntax: "<color>"; inherits: true; initial-value: #957000; }
 @property --accent-writing { syntax: "<color>"; inherits: true; initial-value: #e8360a; }
 @property --accent-pnc { syntax: "<color>"; inherits: true; initial-value: #f58025; }
+@property --accent-smoke { syntax: "<color>"; inherits: true; initial-value: #5f6670; }
 
 :root {
   color-scheme: light;
@@ -55,6 +56,7 @@
   --accent-photography: #957000;
   --accent-writing: #e8360a;
   --accent-pnc: #f58025;
+  --accent-smoke: #5f6670;
 
   --wing: var(--accent-engineering);
 
@@ -92,6 +94,7 @@
   --accent-photography: #f5cf77;
   --accent-writing: #ffa581;
   --accent-pnc: #f79d57;
+  --accent-smoke: #aab1ba;
 }
 
 /* Theme tween: color tokens only, never box-shadow or every utility. */
@@ -99,7 +102,8 @@
   transition-property:
     --bg, --fg, --fg-muted, --border, --card, --surface, --skeleton, --control,
     --control-hover, --accent-walnut, --accent-career, --accent-engineering,
-    --accent-design, --accent-photography, --accent-writing, --accent-pnc;
+    --accent-design, --accent-photography, --accent-writing, --accent-pnc,
+    --accent-smoke;
   transition-duration: var(--motion-medium);
   transition-timing-function: var(--ease-out);
 }
@@ -135,6 +139,7 @@
   --color-photography: var(--accent-photography);
   --color-writing: var(--accent-writing);
   --color-pnc: var(--accent-pnc);
+  --color-smoke: var(--accent-smoke);
   --color-wing: var(--wing);
 
   /* Figma space/* */
@@ -176,6 +181,16 @@ body {
 :focus-visible {
   outline: 2px solid var(--accent-career);
   outline-offset: 2px;
+}
+
+@layer base {
+  blockquote:not(.blockquote) {
+    margin: 0;
+    width: 100%;
+    border-left: 2px solid var(--wing);
+    background: color-mix(in srgb, var(--wing) 4%, transparent);
+    padding: 16px;
+  }
 }
 
 /* Monochrome Figma glyph, inlined in currentColor (icons/Icon.astro). */

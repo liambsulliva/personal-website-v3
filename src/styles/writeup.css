@@ -93,7 +93,40 @@
   }
 }
 
-/* h4 (writeup/h4 22/1.15 semibold, -3% tracking) */
+/* h3 + h4 (writeup/h4 22/1.15 semibold, -3% tracking) */
+.writeup-article > h2 {
+  margin: 0;
+  width: 100%;
+  font-size: 28px;
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.98px;
+  color: var(--fg);
+  scroll-margin-top: 32px;
+}
+.writeup-article > h2:not(:first-child) {
+  margin-top: 32px;
+}
+@media (min-width: 768px) {
+  .writeup-article > h2 {
+    font-size: 36px;
+    letter-spacing: -1.26px;
+  }
+}
+
+.writeup-article > h3 {
+  margin: 0;
+  width: 100%;
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.72px;
+  color: var(--fg);
+}
+.writeup-article > h3:not(:first-child) {
+  margin-top: 28px;
+}
+
 .writeup-article > h4,
 .writeup-h4 {
   margin: 0;
@@ -102,6 +135,60 @@
   font-weight: 600;
   letter-spacing: -0.66px;
   color: var(--fg);
+}
+
+/* Lists + markdown blockquotes */
+.writeup-article > ul,
+.writeup-article > ol,
+.writeup-flow > ul,
+.writeup-flow > ol {
+  margin-bottom: 0;
+  padding-left: 1.5rem;
+  width: 100%;
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--fg-muted);
+}
+.writeup-article > ul,
+.writeup-flow > ul {
+  list-style-type: disc;
+}
+.writeup-article > ol,
+.writeup-flow > ol {
+  list-style-type: decimal;
+}
+.writeup-article :where(ul, ol) li + li {
+  margin-top: 10px;
+}
+.writeup-article :where(ul, ol) li > p {
+  margin: 0;
+}
+
+.writeup-article blockquote:not(.blockquote),
+.writeup-flow blockquote:not(.blockquote) {
+  margin-bottom: 0;
+  width: 100%;
+  border-left: 2px solid var(--wing);
+  background: color-mix(in srgb, var(--wing) 4%, transparent);
+  padding: 16px;
+}
+.writeup-article blockquote:not(.blockquote) p,
+.writeup-flow blockquote:not(.blockquote) p {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--fg);
+}
+.writeup-article blockquote:not(.blockquote) p + p,
+.writeup-flow blockquote:not(.blockquote) p + p {
+  margin-top: 12px;
+}
+
+.writeup-article > hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--border);
 }
 
 /* Callout (50:380) */
@@ -128,7 +215,11 @@
   margin: 0;
   font-size: 14px;
   line-height: 1.4;
+  text-align: center;
   color: var(--fg-muted);
+}
+.writeup-caption p {
+  margin: 0;
 }
 .writeup-figure__media > * {
   border-radius: var(--radius-card);
@@ -232,7 +323,6 @@
 .case-study-card__icon {
   color: var(--wing);
 }
-.case-study-card__icon :global(svg),
 .case-study-card__icon svg {
   display: block;
   width: 24px;
