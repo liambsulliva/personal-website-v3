@@ -27,8 +27,8 @@ set -euo pipefail
 # Everything runs inside main, which bash reads whole before running: the
 # fetch below rewrites this file mid-run.
 main() {
-  # Task Scheduler's PATH can lack /usr/local/bin, where DSM keeps docker.
-  export PATH="${PATH:-/usr/bin:/bin}:/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin:/bin:/sbin"
+  # Task Scheduler's PATH can lack /usr/local/bin (docker) and /usr/syno/bin (synowebapi).
+  export PATH="${PATH:-/usr/bin:/bin}:/usr/local/bin:/usr/local/sbin:/usr/syno/bin:/usr/bin:/usr/sbin:/bin:/sbin"
 
   local here
   here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -60,10 +60,13 @@ main() {
 
   if [[ "$remote" == "$current" ]]; then
     # Up to date. Bring the stack back if something stopped it.
-    if [[ -z "$(compose ps --status running --quiet site 2>/dev/null)" ]]; then
-      log "site is not running at ${current:0:12}; starting it"
+    local service
+    for service in site cloudflared; do
+      [[ -n "$(compose ps --status running --quiet "$service" 2>/dev/null)" ]] && continue
+      log "$service is not running at ${current:0:12}; starting it"
       compose up -d >>"$LOG" 2>&1 || { log "compose up failed"; return 1; }
-    fi
+      break
+    done
     return 0
   fi
 
@@ -122,7 +125,7 @@ lock() {
 }
 
 cleanup() {
-  [[ -n "${CANDIDATE_STARTED:-}" ]] && { docker rm -f "$CANDIDATE" >/dev/null 2>&1 || true; }
+  [[ -n "${CANDIDATE_STARTED:-}" ]] && remove_candidate
   [[ -n "${LOCK_DIR:-}" ]] && rm -rf "$LOCK_DIR"
   # Keep deploy.log to its last 2000 lines.
   if [[ -f "$LOG" ]] && (($(wc -l <"$LOG") > 2000)); then
@@ -233,10 +236,51 @@ healthy() {
   done
 }
 
+# Ask DSM's Container Manager to stop a container so it marks the shutdown as
+# planned instead of emailing "stopped unexpectedly". Returns 0 once stopped.
+dsm_stop() {
+  local name="${1#/}" out deadline ok_re='"success"[[:space:]]*:[[:space:]]*true'
+  [[ -n "$name" ]] || return 1
+  command -v synowebapi >/dev/null 2>&1 || return 1
+  out="$(synowebapi --exec api=SYNO.Docker.Container version=1 method=stop name="\"$name\"" 2>/dev/null)" || return 1
+  [[ "$out" =~ $ok_re ]] || return 1
+  deadline=$((SECONDS + 20))
+  while [[ "$(docker inspect --format '{{.State.Running}}' "$name" 2>/dev/null || echo false)" == "true" ]]; do
+    ((SECONDS < deadline)) || return 1
+    sleep 1
+  done
+  return 0
+}
+
+# Stop a running container cleanly (through DSM when present, else SIGTERM).
+stop_container() {
+  local name="${1#/}"
+  [[ -n "$name" ]] || return 0
+  [[ "$(docker inspect --format '{{.State.Running}}' "$name" 2>/dev/null || echo false)" == "true" ]] || return 0
+  dsm_stop "$name" || docker stop --time 15 "$name" >/dev/null 2>&1 || true
+}
+
+# Before compose recreates or removes services, stop them through DSM so
+# Container Manager does not treat the cutover as a crash.
+stop_services() {
+  command -v synowebapi >/dev/null 2>&1 || return 0
+  local id name
+  while read -r id; do
+    [[ -n "$id" ]] || continue
+    name="$(docker inspect --format '{{.Name}}' "$id" 2>/dev/null || true)"
+    dsm_stop "${name:-$id}" || true
+  done < <(compose ps --status running --quiet "$@" 2>/dev/null || true)
+}
+
+remove_candidate() {
+  stop_container "$CANDIDATE"
+  docker rm -f "$CANDIDATE" >/dev/null 2>&1 || true
+}
+
 # The new image, started on its own beside the live one and checked.
 check_candidate() {
   local name
-  docker rm -f "$CANDIDATE" >/dev/null 2>&1 || true
+  remove_candidate
   CANDIDATE_STARTED=1
   # Values come from this process's environment, never the command line.
   for name in CLOUDINARY_CLOUD_NAME CLOUDINARY_API_KEY CLOUDINARY_API_SECRET RAWG_API_KEY; do
@@ -247,25 +291,48 @@ check_candidate() {
     "$IMAGE:$1" >/dev/null 2>>"$LOG" || return 1
   local ok=0
   healthy "$CANDIDATE" || ok=1
-  docker rm -f "$CANDIDATE" >/dev/null 2>&1 || true
+  remove_candidate
+  CANDIDATE_STARTED=""
   return $ok
 }
 
 # Point .env and compose.yaml at <sha> and recreate `site`; back to <previous> if it fails.
 switch_to() {
-  local sha="$1" previous="$2"
+  local sha="$1" previous="$2" compose_changed=0
   [[ -f "$PROJECT_DIR/compose.yaml" ]] && cp "$PROJECT_DIR/compose.yaml" "$PROJECT_DIR/compose.yaml.previous"
   cp "$REPO_DIR/deploy/compose.yaml" "$PROJECT_DIR/compose.yaml"
+  [[ -f "$PROJECT_DIR/compose.yaml.previous" ]] && cmp -s "$PROJECT_DIR/compose.yaml.previous" "$PROJECT_DIR/compose.yaml" || compose_changed=1
   env_set SITE_SHA "$sha"
-  if compose up -d --remove-orphans >>"$LOG" 2>&1 && healthy "$(site_container)"; then
-    return 0
+  # Keep cloudflared running across normal site deploys instead of letting
+  # compose recreate it through depends_on.
+  local site_only=0
+  if ((compose_changed == 0)) && [[ -n "$(compose ps --status running --quiet cloudflared 2>/dev/null)" ]]; then
+    site_only=1
+  fi
+  if ((site_only)); then
+    stop_services site
+    if compose up -d --no-deps site >>"$LOG" 2>&1 && healthy "$(site_container)"; then
+      return 0
+    fi
+  else
+    stop_services site cloudflared
+    if compose up -d --remove-orphans >>"$LOG" 2>&1 && healthy "$(site_container)"; then
+      return 0
+    fi
   fi
   log "the new site failed after the switch; rolling back to ${previous:-nothing}"
   env_set SITE_SHA "$previous"
   [[ -f "$PROJECT_DIR/compose.yaml.previous" ]] && cp "$PROJECT_DIR/compose.yaml.previous" "$PROJECT_DIR/compose.yaml"
   if [[ -n "$previous" ]]; then
-    compose up -d >>"$LOG" 2>&1 || log "rollback compose up failed: run 'docker compose up -d' in $PROJECT_DIR"
+    if ((site_only)); then
+      stop_services site
+      compose up -d --no-deps site >>"$LOG" 2>&1 || log "rollback compose up failed: run 'docker compose up -d' in $PROJECT_DIR"
+    else
+      stop_services site cloudflared
+      compose up -d >>"$LOG" 2>&1 || log "rollback compose up failed: run 'docker compose up -d' in $PROJECT_DIR"
+    fi
   else
+    stop_services site cloudflared
     compose down >>"$LOG" 2>&1 || true
   fi
   return 1

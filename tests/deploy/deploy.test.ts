@@ -117,12 +117,97 @@ describe.skipIf(!hasTools)("deploy.sh (poll main, build, switch)", () => {
   it("(regression) redeploys when main moves", () => {
     const a = push("a");
     deploy();
+    resetCalls();
     const b = push("b");
     const run = deploy();
     expect(run.status, run.out).toBe(0);
     expect(serving()).toBe(b);
     expect(running()).toBe(b);
     expect(images()).toEqual([b, a]);
+    // Normal cutovers recreate only `site`, leaving cloudflared running, and
+    // stop the candidate cleanly before removing it.
+    const ups = calls().filter((call) => call.startsWith("compose ") && call.includes(" up "));
+    expect(ups).toHaveLength(1);
+    expect(ups[0]).toMatch(/ up -d --no-deps site$/);
+    expect(calls()).toContain("stop --time 15 personal-website-candidate");
+  });
+
+  describe("DSM graceful stop (synowebapi)", () => {
+    function installSynowebapi() {
+      const bin = join(dir, "bin/synowebapi");
+      writeFileSync(
+        bin,
+        `#!/usr/bin/env bash
+set -u
+echo "synowebapi $*" >>"$FAKE_DOCKER_STATE/calls"
+name=""
+for arg in "$@"; do
+  [[ "$arg" == name=* ]] && name="\${arg#name=}"
+done
+name="\${name#\\"}"
+name="\${name%\\"}"
+if [[ "$name" == *-candidate ]]; then
+  rm -f "$FAKE_DOCKER_STATE/candidate"
+elif [[ "$name" == *-1 ]]; then
+  tmp="\${name%-1}"
+  rm -f "$FAKE_DOCKER_STATE/\${tmp##*-}"
+fi
+printf '{"success" : true}\\n'
+`,
+      );
+      chmodSync(bin, 0o755);
+    }
+
+    it("stops site and candidate through DSM API on cutover without touching cloudflared", () => {
+      installSynowebapi();
+      push("a");
+      expect(deploy().status).toBe(0);
+      resetCalls();
+      const b = push("b");
+      const run = deploy();
+      expect(run.status, run.out).toBe(0);
+      expect(serving()).toBe(b);
+      const dsmCalls = calls().filter((call) => call.startsWith("synowebapi "));
+      expect(dsmCalls).toEqual([
+        'synowebapi --exec api=SYNO.Docker.Container version=1 method=stop name="personal-website-candidate"',
+        'synowebapi --exec api=SYNO.Docker.Container version=1 method=stop name="personal-website-site-1"',
+      ]);
+      // The DSM stop happens before compose recreates site.
+      const stopIndex = calls().findIndex((call) => call.includes('name="personal-website-site-1"'));
+      const upIndex = calls().findIndex((call) => call.includes(" up -d --no-deps site"));
+      expect(stopIndex).toBeGreaterThanOrEqual(0);
+      expect(upIndex).toBeGreaterThan(stopIndex);
+      expect(calls().some((call) => call.includes("personal-website-cloudflared-1"))).toBe(false);
+    });
+
+    it("stops both site and cloudflared through DSM API when compose.yaml changes", () => {
+      installSynowebapi();
+      push("a");
+      expect(deploy().status).toBe(0);
+      writeFileSync(join(work, "deploy/compose.yaml"), `${read(join(work, "deploy/compose.yaml"))}\n# changed\n`);
+      resetCalls();
+      const b = push("b");
+      const run = deploy();
+      expect(run.status, run.out).toBe(0);
+      expect(serving()).toBe(b);
+      const dsmCalls = calls().filter((call) => call.startsWith("synowebapi "));
+      expect(dsmCalls).toContain('synowebapi --exec api=SYNO.Docker.Container version=1 method=stop name="personal-website-site-1"');
+      expect(dsmCalls).toContain('synowebapi --exec api=SYNO.Docker.Container version=1 method=stop name="personal-website-cloudflared-1"');
+      expect(calls().some((call) => call.includes(" up -d --remove-orphans"))).toBe(true);
+    });
+
+    it("stops site through DSM API before rolling back an unhealthy switch", () => {
+      installSynowebapi();
+      const a = push("a");
+      expect(deploy().status).toBe(0);
+      const bad = push("bad");
+      writeFileSync(join(state, "site-unhealthy"), `${bad}\n`);
+      resetCalls();
+      expect(deploy().status).toBe(1);
+      expect(serving()).toBe(a);
+      const siteStops = calls().filter((call) => call.includes('method=stop name="personal-website-site-1"'));
+      expect(siteStops).toHaveLength(2);
+    });
   });
 
   it("(regression) fetches from REMOTE_URL when the clone was made from somewhere else", () => {

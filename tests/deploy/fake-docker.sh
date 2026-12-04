@@ -30,7 +30,37 @@ case "$1" in
       prune) ;;
     esac
     ;;
-  run) echo "candidate-id" ;;
+  inspect)
+    format=""
+    shift
+    while [[ "${1:-}" == -* ]]; do
+      [[ "$1" == --format ]] && { format="$2"; shift 2; continue; }
+      shift
+    done
+    target="${1:-}"
+    case "$format" in
+      *".Name"*)
+        service="${target%%-*}"
+        echo "/personal-website-$service-1"
+        ;;
+      *".State.Running"*)
+        if [[ "$target" == *-candidate ]]; then
+          [[ -f "$state/candidate" ]] && echo true || echo false
+        else
+          if [[ "$target" == *-1 ]]; then
+            tmp="${target%-1}"; service="${tmp##*-}"
+          else
+            service="${target%%-*}"
+          fi
+          [[ -f "$state/$service" ]] && echo true || echo false
+        fi
+        ;;
+    esac
+    ;;
+  run)
+    touch "$state/candidate"
+    echo "candidate-id"
+    ;;
   exec)
     if [[ "$2" == personal-website-candidate ]]; then
       [[ ! -f "$state/candidate-unhealthy" ]]
@@ -39,7 +69,18 @@ case "$1" in
       ! grep -qx "$running" "$state/site-unhealthy" 2>/dev/null
     fi
     ;;
-  rm) ;;
+  stop)
+    target="${*: -1}"
+    if [[ "$target" == *-candidate ]]; then
+      rm -f "$state/candidate"
+    elif [[ "$target" == *-1 ]]; then
+      tmp="${target%-1}"; rm -f "$state/${tmp##*-}"
+    fi
+    ;;
+  rm)
+    target="${*: -1}"
+    [[ "$target" == *-candidate ]] && rm -f "$state/candidate"
+    ;;
   compose)
     shift
     envfile=""
@@ -47,15 +88,25 @@ case "$1" in
       [[ "$1" == --env-file ]] && envfile="$2"
       shift 2
     done
-    case "$1" in
-      version) ;;
+    command="$1"; shift
+    [[ "$command" == version ]] && exit 0
+    named=()
+    for arg in "$@"; do [[ "$arg" == -* || "$arg" == running ]] || named+=("$arg"); done
+    ((${#named[@]} == 0)) && named=(site cloudflared)
+    case "$command" in
       up)
         sha="${SITE_SHA:-$(grep '^SITE_SHA=' "$envfile" | tail -n 1 | cut -d= -f2)}"
-        [[ -n "$sha" ]] && grep -qx "$sha" "$state/images" || { echo "no such image: $sha" >&2; exit 1; }
-        echo "$sha" >"$state/site"
+        for service in "${named[@]}"; do
+          if [[ "$service" == cloudflared ]]; then
+            echo "running" >"$state/cloudflared"
+            continue
+          fi
+          [[ -n "$sha" ]] && grep -qx "$sha" "$state/images" || { echo "no such image: $sha" >&2; exit 1; }
+          echo "$sha" >"$state/site"
+        done
         ;;
-      down) rm -f "$state/site" ;;
-      ps) [[ -f "$state/site" ]] && echo "site-$(cut -c1-12 "$state/site")" ;;
+      down) rm -f "$state/site" "$state/cloudflared" ;;
+      ps) for service in "${named[@]}"; do [[ -f "$state/$service" ]] && echo "$service-$(cut -c1-12 "$state/$service")"; done ;;
     esac
     ;;
 esac

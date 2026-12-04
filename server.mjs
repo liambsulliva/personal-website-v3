@@ -88,11 +88,12 @@ server.listen(port, host, () => {
   console.log(`[server] listening on http://${host}:${port}`);
 });
 
-// docker stop sends SIGTERM; finish in-flight requests, then exit.
+// docker stop sends SIGTERM; finish in-flight requests, then exit 0 before
+// Docker's stop timeout sends SIGKILL.
 for (const signal of ["SIGTERM", "SIGINT"]) {
   process.once(signal, () => {
     server.close(() => process.exit(0));
     server.closeIdleConnections();
-    setTimeout(() => process.exit(0), 10_000).unref();
+    setTimeout(() => process.exit(0), 8_000).unref();
   });
 }
