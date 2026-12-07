@@ -242,6 +242,24 @@
 .writeup-article pre.astro-code code {
   font-family: inherit;
 }
+.code-block {
+  position: relative;
+}
+.code-block pre.astro-code {
+  padding-right: 60px;
+}
+.code-block .code-copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+.code-copy [data-icon="check"],
+.code-copy[data-copied] [data-icon="clipboard"] {
+  display: none;
+}
+.code-copy[data-copied] [data-icon="check"] {
+  display: block;
+}
 :root.dark .astro-code,
 :root.dark .astro-code span {
   color: var(--shiki-dark) !important;
