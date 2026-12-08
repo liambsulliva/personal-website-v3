@@ -149,6 +149,17 @@ const words = (text: string) => text.split(" ");
     height: var(--pnc);
   }
 
+  /* Tablet: the phone layout beside the controls, with type and marks halfway
+     between the phone sizes and desktop's 1x Figma sizes. */
+  @media (min-width: 768px) {
+    .hero {
+      --bsa: 25px;
+      --pnc: 29px;
+      --pop-gap: 9px;
+      font-size: 32px;
+    }
+  }
+
   /* Desktop (Figma 16:175): three lines, 40/1.2; line 2 is a 12px-gap row. */
   @media (min-width: 1000px) {
     .hero {
