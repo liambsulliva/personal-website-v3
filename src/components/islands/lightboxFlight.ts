@@ -12,7 +12,6 @@ export const PRESS_MS = 60;
 export const STRETCH_MS = 200;
 export const FADE_MS = 200; // close: the backdrop lightens under the flyer
 export const CORRECT_MS = 100;
-export const BACKDROP_ALPHA = 0.8; // --yarl__color_backdrop in global.css
 export const TILE_RADIUS = 8; // --radius-md (gallery-tile rounded-md)
 const TILE_PRESS = 0.982; // .squishy-tile --press-scale
 

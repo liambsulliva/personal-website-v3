@@ -339,12 +339,7 @@ label[for] {
 
 /* Lightbox backdrop. The photo is handed off first; then the backdrop and
    chrome darken in behind it at YARL's default fade (250ms ease).
-   PhotoGallery holds .lightbox-undimmed on the YARL root until the handoff.
-   The backdrop is see-through, so the page shows dimmed behind the photo or
-   resume; PhotoGallery waits for this alpha (BACKDROP_ALPHA). */
-.yarl__root {
-  --yarl__color_backdrop: rgb(0 0 0 / 0.8);
-}
+   PhotoGallery holds .lightbox-undimmed on the YARL root until the handoff. */
 .yarl__container {
   transition: background-color 250ms ease;
 }
