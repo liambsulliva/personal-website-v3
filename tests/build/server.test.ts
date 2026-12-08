@@ -1,7 +1,7 @@
 // The Node build's routing, tested against the real server: server.mjs over
 // the built dist/, started on a free port with tests/build/upstream-stub.mjs
 // preloaded in place of RAWG and WordPress, and a small photo index. Runs after
-// `DEPLOY_TARGET=node npm run test:build`; skipped otherwise.
+// `npm run test:build`; skipped otherwise.
 //
 // The cases marked (regression) are the ones a plain adapter swap gets wrong
 //; each fails against
@@ -16,9 +16,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { emptyIndex, saveIndex } from "../../services/lib/index.mjs";
 import { LEGACY_REDIRECTS } from "../../src/lib/redirects.mjs";
 import { SWITCH_MENU_PROJECT_URL } from "../../src/lib/switchMenuEmbed";
-import { BUILT, DIST, ENTRY, ROOT, TARGET, redirectTargetExists, writeupPages } from "./site";
+import { BUILT, DIST, ENTRY, ROOT, redirectTargetExists, writeupPages } from "./site";
 
-const RUN = BUILT && TARGET === "node";
+const RUN = BUILT;
 const HOST = "liambsullivan.com";
 
 // Credentials the server gets at start, never at build: the stub refuses
@@ -134,7 +134,7 @@ describe.skipIf(!RUN)("Node server (server.mjs over dist/)", () => {
     expect((await get("/healthz", {}, "HEAD")).status).toBe(200);
   });
 
-  // Vercel did these at its edge; behind the proxy the server must.
+  // Behind the proxy nothing else does these; the server must.
   describe("canonical origin", () => {
     it("(regression) sends www to the apex in one 308, path and query kept, with HSTS", async () => {
       const res = await get("/photography?tag=film", { ...viaProxy, host: `www.${HOST}` });
@@ -152,7 +152,7 @@ describe.skipIf(!RUN)("Node server (server.mjs over dist/)", () => {
       }
     });
 
-    it("(regression) gives every https response Vercel's HSTS header", async () => {
+    it("(regression) gives every https response the HSTS header", async () => {
       for (const path of ["/", "/other-work", "/switch-menu/", "/favicon/icon-light.svg", "/nope"]) {
         expect((await get(path, viaProxy)).headers["strict-transport-security"], path).toBe("max-age=63072000");
       }
@@ -177,7 +177,7 @@ describe.skipIf(!RUN)("Node server (server.mjs over dist/)", () => {
       });
     }
 
-    it("(regression) keeps the query string, as Vercel does", async () => {
+    it("(regression) keeps the query string", async () => {
       const res = await get("/other-work/?utm_source=old-link");
       expect(res.status).toBe(301);
       expect(res.headers.location).toBe("/design?utm_source=old-link");
@@ -319,7 +319,7 @@ describe.skipIf(!RUN)("Node server (server.mjs over dist/)", () => {
     });
 
     it("sends a direct visit to the write-up", async () => {
-      // The document itself redirects when it isn't framed (as on Vercel).
+      // The document itself redirects when it isn't framed.
       const res = await get("/switch-menu/");
       expect(res.body).toContain(`window.location.replace("${SWITCH_MENU_PROJECT_URL}")`);
     });

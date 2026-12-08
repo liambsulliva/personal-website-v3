@@ -1,7 +1,7 @@
 // Legacy v2 URLs that old links and search results still carry, each sent to
 // its v3 page with a 301. One list: astro.config.mjs turns it into Astro
-// `redirects` (what the Vercel build and `astro dev` use), and server.mjs
-// answers it itself on the Node build, before Astro sees the request.
+// `redirects` (what `astro dev` uses), and server.mjs answers it itself
+// in production, before Astro sees the request.
 
 /** Old path (no trailing slash) → new path. */
 export const LEGACY_REDIRECTS = {
@@ -21,8 +21,8 @@ export const astroRedirects = () =>
 
 /**
  * Location for a legacy URL, or null. The path matches with or without one
- * trailing slash, case-sensitively, and the query string carries over, the
- * way Vercel answers today (`/other-work/?x=1` → `/design?x=1`).
+ * trailing slash, case-sensitively, and the query string carries over
+ * (`/other-work/?x=1` → `/design?x=1`).
  * @param {string} url request target, e.g. `/other-work/?x=1`
  */
 export function legacyRedirect(url) {

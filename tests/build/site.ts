@@ -1,27 +1,23 @@
-// What the build tests read: which target was built, where its static files
+// What the build tests read: whether there is a build, where its static files
 // are, and the published write-ups (derived from the content, so editing or
 // adding entries never changes a test).
 //
-//   DEPLOY_TARGET=node   dist/client + the server in dist/server (server.mjs)
-//   (unset) / vercel     .vercel/output/static + .vercel/output/config.json
+// The static files are in dist/client, the server in dist/server (server.mjs).
 //
-// SITE_DIST=<dir> points the Node checks at another build's dist/, and
+// SITE_DIST=<dir> points the checks at another build's dist/, and
 // SITE_ENTRY=<file> starts that file instead of server.mjs. Both exist to
 // show a regression test failing against a build without its fix.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 export const ROOT = join(import.meta.dirname, "../..");
-export const TARGET = process.env.DEPLOY_TARGET === "node" ? "node" : "vercel";
 
 export const DIST = resolve(ROOT, process.env.SITE_DIST ?? "dist");
-export const VERCEL_OUTPUT = join(ROOT, ".vercel/output");
 export const ENTRY = resolve(ROOT, process.env.SITE_ENTRY ?? "server.mjs");
 
-/** The prerendered files for the target that was built. */
-export const STATIC = TARGET === "node" ? join(DIST, "client") : join(VERCEL_OUTPUT, "static");
-export const BUILT =
-  TARGET === "node" ? existsSync(join(DIST, "server/entry.mjs")) : existsSync(join(VERCEL_OUTPUT, "config.json"));
+/** The prerendered files. */
+export const STATIC = join(DIST, "client");
+export const BUILT = existsSync(join(DIST, "server/entry.mjs"));
 
 const ENTRIES = join(ROOT, "src/content/entries");
 export const entryFile = (id: string) => join(ENTRIES, `${id}.mdx`);

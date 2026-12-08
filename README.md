@@ -1,7 +1,6 @@
 <p align="center">
   <a href="https://liambsullivan.com"><img alt="Live site" src="https://img.shields.io/badge/live-liambsullivan.com-2563EB"></a>
   <a href="https://astro.build"><img alt="Astro 5" src="https://img.shields.io/badge/Astro-5-FF5D01?logo=astro&amp;logoColor=white"></a>
-  <a href="https://vercel.com"><img alt="Hosted on Vercel" src="https://img.shields.io/badge/hosted-Vercel-000000?logo=vercel&amp;logoColor=white"></a>
   <a href="https://react.dev"><img alt="React 18" src="https://img.shields.io/badge/React-18-149ECA?logo=react&amp;logoColor=white"></a>
   <a href="https://tailwindcss.com"><img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&amp;logoColor=white"></a>
   <a href=".nvmrc"><img alt="Node 24" src="https://img.shields.io/badge/Node-24-5FA04E?logo=nodedotjs&amp;logoColor=white"></a>
@@ -141,12 +140,12 @@ Vitest runs every `.test.ts` file under `tests/`.
 - `tests/lib` checks the helpers in `src/lib`, such as albums, photo addresses, the Berlin feed, and the redirect rules that accept a trailing slash.
 - `tests/content` reads the content files directly and catches problems that only show at runtime, such as a skeleton where a photo should be, a dead PDF link, or a table-of-contents link that scrolls nowhere.
 - `tests/components` renders the cards and the image component through Astro's container API.
-- `tests/build` checks the Vercel build output, including the redirects, the prerendered pages, robots.txt, and the inlined critical CSS. It reads whatever the last build wrote, so run `npm run test:build` after you change a route.
+- `tests/build` checks the build output and the production server, including the redirects, the prerendered pages, robots.txt, and the inlined critical CSS. It reads whatever the last build wrote, so run `npm run test:build` after you change a route.
 - `tests/cms` holds the contract suite that the dashboard drives. It runs only when the dashboard passes its cases, so a normal run skips it.
 
 ## Stack
 
-- [Astro](https://astro.build/) 5 with TypeScript, using the Vercel adapter for server-rendered pages and API routes
+- [Astro](https://astro.build/) 5 with TypeScript, using the Node adapter for server-rendered pages and API routes
 - [Tailwind CSS](https://tailwindcss.com/) 4
 - [React](https://react.dev) 18 for the photography, PDF, and demo islands
 - [Svelte](https://svelte.dev) for the HERL book only
@@ -173,7 +172,7 @@ An ID that isn't in the manifest yet renders as a skeleton. Upload the image in 
 The feed comes back empty when WordPress returns an error or can't be reached. The rest of the Writing page still renders.
 
 **Why does the Switch embed's game data return a 503?**
-`RAWG_API_KEY` is missing on the server. Set it in `.env` for local runs and on the Vercel project for production.
+`RAWG_API_KEY` is missing on the server. Set it in `.env`, for local runs and on the server.
 
 **Where is the admin dashboard?**
 v2 had one. Content editing moved to a separate dashboard repo, described in [The CMS dashboard](#the-cms-dashboard). Photo tags come from `npm run photos:tags`.

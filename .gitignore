@@ -16,7 +16,6 @@ dist-ssr/
 /build/
 out/
 .output/
-.vercel/
 .netlify/
 
 # Astro / Vite generated

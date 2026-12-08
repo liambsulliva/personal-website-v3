@@ -10,7 +10,6 @@ import {
   isSwitchMenuEmbedRequest,
   SWITCH_MENU_PROJECT_URL,
 } from "../../src/lib/switchMenuEmbed";
-import { slashSafeRoute } from "../../integrations/slashSafeRedirects.mjs";
 import { PRE_PAINT_STATE } from "../../integrations/criticalCss.mjs";
 
 afterEach(() => {
@@ -161,30 +160,6 @@ describe("Switch embed guards", () => {
         }),
       ),
     ).toBe(false);
-  });
-});
-
-describe("slashSafeRoute (Vercel redirect patterns)", () => {
-  it("lets each 301 source match with or without a trailing slash", () => {
-    const route = slashSafeRoute({
-      src: "^/other-work$",
-      headers: { Location: "/design" },
-      status: 301,
-    });
-    expect(route.src).toBe("^/other-work/?$");
-    const pattern = new RegExp(route.src);
-    expect(pattern.test("/other-work")).toBe(true);
-    expect(pattern.test("/other-work/")).toBe(true);
-    expect(pattern.test("/other-work/x")).toBe(false);
-  });
-
-  it("leaves non-redirect routes and already-slash-safe sources alone", () => {
-    const catchAll = { src: "^/.*$", dest: "/404.html", status: 404 };
-    expect(slashSafeRoute(catchAll)).toBe(catchAll);
-    const filesystem = { handle: "filesystem" };
-    expect(slashSafeRoute(filesystem)).toBe(filesystem);
-    const done = { src: "^/x/?$", headers: { Location: "/y" }, status: 301 };
-    expect(slashSafeRoute(done)).toBe(done);
   });
 });
 

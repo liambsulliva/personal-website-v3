@@ -1,14 +1,13 @@
-// Production server for the Node build (DEPLOY_TARGET=node, the server
-// container). Plain node:http around Astro's
-// standalone handler, which serves dist/client, renders the SSR routes and
-// falls back to 404.html. In front of it, in order:
+// Production server for the site (the server).
+// Plain node:http around Astro's standalone handler, which serves dist/client,
+// renders the SSR routes and falls back to 404.html. In front of it, in order:
 //
 //   GET /healthz         200 {ok, sha}: the health check, the deploy, and the
 //                        outside uptime check (scripts/uptime.mjs), which compares sha with main
-//   http:// or www.      308 to https://liambsullivan.com, path and query kept, as Vercel
-//                        answers; every https response carries Vercel's HSTS header
+//   http:// or www.      308 to https://liambsullivan.com, path and query kept;
+//                        every https response carries the HSTS header
 //   legacy v2 URLs       301 with the query string, slash or not (src/lib/redirects.mjs)
-//   /switch-menu/…       the frame headers vercel.json gives it on Vercel
+//   /switch-menu/…       frame headers that keep the embed same-origin
 //
 // The scheme comes from X-Forwarded-Proto, which Cloudflare sets and
 // the proxy passes on. A request without it (the healthcheck, the deploy's
@@ -19,8 +18,7 @@
 import { createServer } from "node:http";
 import { legacyRedirect } from "./src/lib/redirects.mjs";
 
-// Same values as vercel.json, applied to the document too (Vercel's
-// `/switch-menu/:path*` misses `/switch-menu/` itself).
+// On the assets and the document itself, `/switch-menu/` included.
 const SWITCH_MENU_HEADERS = {
   "Content-Security-Policy": "frame-ancestors 'self'",
   "X-Frame-Options": "SAMEORIGIN",
@@ -31,7 +29,7 @@ const SWITCH_MENU_HEADERS = {
 const HEALTH = `${JSON.stringify({ ok: true, sha: process.env.SITE_SHA || "unknown" })}\n`;
 
 const APEX = "liambsullivan.com";
-// Vercel's value: two years, no includeSubDomains (other subdomains live elsewhere).
+// Two years, no includeSubDomains (other subdomains live elsewhere).
 const HSTS = "max-age=63072000";
 
 const isSwitchMenu = (path) => path === "/switch-menu" || path.startsWith("/switch-menu/");
@@ -64,7 +62,7 @@ const server = createServer((req, res) => {
 
   const location = legacyRedirect(url);
   if (location) {
-    // Vercel's Cache-Control on these, so a changed target is never stuck in a cache.
+    // Revalidated every time, so a changed target is never stuck in a cache.
     res.writeHead(301, { Location: location, "Cache-Control": "public, max-age=0, must-revalidate" });
     res.end();
     return;

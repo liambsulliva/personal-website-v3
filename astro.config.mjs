@@ -3,22 +3,11 @@ import react from "@astrojs/react";
 import svelte from "@astrojs/svelte";
 import mdx from "@astrojs/mdx";
 import { unified } from "@astrojs/markdown-remark";
-import vercel from "@astrojs/vercel";
 import node from "@astrojs/node";
 import tailwindcss from "@tailwindcss/vite";
 import rehypeExternalLinks from "rehype-external-links";
-import slashSafeRedirects from "./integrations/slashSafeRedirects.mjs";
 import criticalCss from "./integrations/criticalCss.mjs";
 import { astroRedirects } from "./src/lib/redirects.mjs";
-
-// Where this build runs: `vercel` (default, what main deploys today) or
-// `node` (the server). The Vercel path and
-// everything only it needs go once the cutover has soaked.
-const DEPLOY_TARGET = process.env.DEPLOY_TARGET || "vercel";
-if (DEPLOY_TARGET !== "vercel" && DEPLOY_TARGET !== "node") {
-  throw new Error(`DEPLOY_TARGET must be "vercel" or "node", not "${DEPLOY_TARGET}"`);
-}
-const onNode = DEPLOY_TARGET === "node";
 
 // Hosts the server may take its URL from. Without a match Astro ignores the
 // Host and X-Forwarded-Host headers and the request URL becomes
@@ -34,8 +23,7 @@ export default defineConfig({
   // Astro 7's "jsx" default drops the spaces between inline elements, which
   // glues hero and card copy together ("AnalystatPNC").
   compressHTML: true,
-  // slashSafeRedirects rewrites .vercel/output, which only the Vercel build writes.
-  integrations: [react(), svelte(), mdx(), ...(onNode ? [] : [slashSafeRedirects()]), criticalCss()],
+  integrations: [react(), svelte(), mdx(), criticalCss()],
   markdown: {
     // Astro 7 defaults to Sätteri, which can't run rehype plugins.
     processor: unified({
@@ -46,9 +34,10 @@ export default defineConfig({
       wrap: false,
     },
   },
-  // Standalone, not middleware: its handler serves dist/client before the app.
-  // server.mjs imports that handler with autostart off and wraps it.
-  adapter: onNode ? node({ mode: "standalone" }) : vercel(),
+  // The server. Standalone, not middleware: its
+  // handler serves dist/client before the app. server.mjs imports that handler
+  // with autostart off and wraps it.
+  adapter: node({ mode: "standalone" }),
   security: {
     allowedDomains: ALLOWED_HOSTS.map((hostname) => ({ protocol: "https", hostname })),
   },
