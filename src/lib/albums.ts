@@ -1,6 +1,6 @@
-// Photography albums, worked out from the folders in Published (the photo
-// index). Server only.
-import { ancestry, buildAlbums, resolveLink } from "../../services/lib/albums.mjs";
+// Photography albums, worked out from the folders in the photo library (the
+// photo index). Server only.
+import { ancestry, buildAlbums, resolveLink } from "./photo-model/albums.mjs";
 import { cloudinaryTransform } from "./cloudinaryImage";
 import { absoluteUrl, deliveryUrl, perIndex } from "./photoIndex";
 import type { AlbumCard, AlbumView, StackPhoto } from "./albumData";

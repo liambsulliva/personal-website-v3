@@ -1,5 +1,5 @@
 // Albums, worked out from the photo index. Every
-// folder in Published is an album; what its album.yaml says is in
+// folder in the photo library is an album; what its album.yaml says is in
 // index.folders. No dependencies and no disk: the site imports this too.
 //
 //   index.folders  { <folder path>: { link, date, order, was, … } }
@@ -11,12 +11,12 @@ export const MIN_ALBUM_PHOTOS = 5;
 const NONE = /^[._]/;
 const nfc = (text) => text.normalize("NFC");
 export const baseName = (path) => path.slice(path.lastIndexOf("/") + 1);
-/** The folder a path is in; "" for Published itself. */
+/** The folder a path is in; "" for the library itself. */
 export const dirName = (path) => path.slice(0, Math.max(0, path.lastIndexOf("/")));
 export const joinPath = (folder, name) => (folder ? `${folder}/${name}` : name);
 export const isUnder = (path, folder) => path.startsWith(`${folder}/`);
 
-/** Is this folder an album? Not Published itself, and nothing in a `_` or `.` folder (or one no object can have as a key). */
+/** Is this folder an album? Not the library itself, and nothing in a `_` or `.` folder (or one no object can have as a key). */
 export const isAlbumFolder = (folder) => folder !== "" && !(folder in {}) && !folder.split("/").some((name) => NONE.test(name));
 
 /** The album folder a photo is in, or null (the root, or any `_` or `.` folder). */

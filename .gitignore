@@ -74,6 +74,11 @@ Desktop.ini
 .claude/
 .agents/
 .playwright-mcp/
+AGENTS.md
+CLAUDE.md
+
+# Hosting notes, kept out of the public repo
+docs/
 
 # Optional local debug
 *.local

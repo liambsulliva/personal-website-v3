@@ -44,7 +44,7 @@ The earlier versions are still online at [v2](https://v2.liambsullivan.com) and 
 | Career      | `/career`      | `src/content/career`                                                      | The timeline of jobs and education           |
 | Engineering | `/engineering` | `src/content/entries` and `src/content/sections/engineering.yaml`         | Projects, as cards or write-ups              |
 | Design      | `/design`      | `src/content/entries` and `src/content/sections/design.yaml`              | Design work, as cards or write-ups           |
-| Photography | `/photography` | The photo index on the server                                                | Galleries and album stacks                   |
+| Photography | `/photography` | The photo index                                                           | Galleries and album stacks                   |
 | Writing     | `/writing`     | `src/content/entries`, `src/content/sections/writing.yaml`, and WordPress | Posts and the Berlin study-abroad feed       |
 
 ## Content
@@ -61,11 +61,11 @@ Each entry names its `wing` and `section`. The section's `layout` decides which 
 
 ## Images
 
-Photos and site images live in one folder on the server, `Published`, and are resized there by `the image service`. The `photos` service watches the folder and keeps an index, which the site reads. `` and `` have the details.
+Photos and site images come from one photo library, resized on request under `/img`. The site reads an index of the library, and `src/lib/photo-model` turns it into albums.
 
-- Every folder in `Published` is an album, at any depth. Its `album.yaml` holds its address, date and order.
-- Files directly in `Published`, or in a folder that starts with `_`, are published in no album.
-- Site images are in `_site`. The dashboard uploads them and writes their sizes to `src/data/cloudinary-manifest.json`.
+- Every folder in the library is an album, at any depth. Its `album.yaml` holds its address, date and order.
+- Files at the top of the library, or in a folder that starts with `_`, are published in no album.
+- Site images are in the library's `_site` folder. The dashboard uploads them and writes their sizes to `src/data/cloudinary-manifest.json`.
 - An ID that isn't in the manifest renders as a gray skeleton and doesn't request the image. The same skeleton appears if an image fails to load.
 
 ## API routes
@@ -101,7 +101,7 @@ To run it yourself, you need:
 - Node.js 24, pinned in `.nvmrc` and `package.json`
 - npm
 
-The Switch embed's game data needs a RAWG key. Images come from the resizer on the server, so they're missing from a local run.
+The Switch embed's game data needs a RAWG key. Images come from the live resizer, so they're missing from a local run.
 
 ## Environment variables
 
@@ -109,7 +109,7 @@ Copy `.env.example` to `.env` in the project root, then fill in the values:
 
 ```bash
 RAWG_API_KEY=your_rawg_api_key
-PHOTO_INDEX_FILE=a copy of index.json
+PHOTO_INDEX_FILE=a copy of the photo index
 ```
 
 | Variable           | Needed for                                                                          |
@@ -172,10 +172,10 @@ An ID that isn't in the manifest yet renders as a skeleton. Upload the image in 
 The feed comes back empty when WordPress returns an error or can't be reached. The rest of the Writing page still renders.
 
 **Why does the Switch embed's game data return a 503?**
-`RAWG_API_KEY` is missing on the server. Set it in `.env`, for local runs and on the server.
+`RAWG_API_KEY` is missing on the server. Set it in `.env`.
 
 **Where is the admin dashboard?**
-v2 had one. Content editing moved to a separate dashboard repo, described in [The CMS dashboard](#the-cms-dashboard). Photo tags come from `npm run photos:tags`.
+v2 had one. Content editing moved to a separate dashboard repo, described in [The CMS dashboard](#the-cms-dashboard). Photo tags are edited in the dashboard.
 
 **How do I hide an entry without deleting it?**
 Set `hidden: true` in its frontmatter. The entry stays in the repo, with no card, page, or sitemap URL.

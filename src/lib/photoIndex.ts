@@ -1,8 +1,7 @@
-// Photos and site images, from the photo index and the resizer on the server
-//. URLs are same-origin /img ones (the image service);
-// the transform strings are still Cloudinary's.
+// Photos and site images, from the photo index and the image resizer. URLs
+// are same-origin /img ones; the transform strings are still Cloudinary's.
 // Server only: the index is read from disk.
-import { indexReader, isLive, tagsOf } from "../../services/lib/index.mjs";
+import { indexReader, isLive, tagsOf } from "./photo-model/index.mjs";
 import { photoIndexFile } from "./serverEnv";
 
 const SITE = "https://liambsullivan.com";

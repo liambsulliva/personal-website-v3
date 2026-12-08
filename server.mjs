@@ -1,20 +1,18 @@
-// Production server for the site (the server).
+// Production server for the site.
 // Plain node:http around Astro's standalone handler, which serves dist/client,
 // renders the SSR routes and falls back to 404.html. In front of it, in order:
 //
-//   GET /healthz         200 {ok, sha}: the health check, the deploy, and the
-//                        outside uptime check (scripts/uptime.mjs), which compares sha with main
+//   GET /healthz         200 {ok, sha}: the health check, with the commit it serves
 //   http:// or www.      308 to https://liambsullivan.com, path and query kept;
 //                        every https response carries the HSTS header
 //   legacy v2 URLs       301 with the query string, slash or not (src/lib/redirects.mjs)
 //   /switch-menu/…       frame headers that keep the embed same-origin
 //
-// The scheme comes from X-Forwarded-Proto, which Cloudflare sets and
-// the proxy passes on. A request without it (the healthcheck, the deploy's
-// probes inside the container) is neither redirected nor given HSTS.
+// The scheme comes from X-Forwarded-Proto, which the proxy in front sets. A
+// request without it (a local health check) is neither redirected nor given HSTS.
 //
-// Env: PORT (4321), HOST (0.0.0.0), SITE_SHA (the image's commit, set by the
-// build), and the secrets astro.config.mjs declares.
+// Env: PORT (4321), HOST (0.0.0.0), SITE_SHA (the commit being served), and
+// the secrets astro.config.mjs declares.
 import { createServer } from "node:http";
 import { legacyRedirect } from "./src/lib/redirects.mjs";
 
@@ -75,7 +73,7 @@ const server = createServer((req, res) => {
   astro(req, res);
 });
 
-// the proxy keeps idle origin connections for 90 s. Node's 5 s default
+// The proxy keeps idle origin connections for 90 s. Node's 5 s default
 // would close them under it, and a request sent on a closing socket is a 502.
 server.keepAliveTimeout = 95_000;
 server.headersTimeout = 96_000;
@@ -86,8 +84,8 @@ server.listen(port, host, () => {
   console.log(`[server] listening on http://${host}:${port}`);
 });
 
-// On SIGTERM; finish in-flight requests, then exit 0 before
-// the stop timeout sends SIGKILL.
+// On SIGTERM, finish in-flight requests, then exit 0 before the stop timeout
+// sends SIGKILL.
 for (const signal of ["SIGTERM", "SIGINT"]) {
   process.once(signal, () => {
     server.close(() => process.exit(0));

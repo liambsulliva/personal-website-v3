@@ -3,9 +3,8 @@
 // preloaded in place of RAWG and WordPress, and a small photo index. Runs after
 // `npm run test:build`; skipped otherwise.
 //
-// The cases marked (regression) are the ones a plain adapter swap gets wrong
-//; each fails against
-// such a build (SITE_DIST / SITE_ENTRY in ./site.ts).
+// The cases marked (regression) are the ones a plain adapter swap gets wrong;
+// each fails against such a build (SITE_DIST / SITE_ENTRY in ./site.ts).
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { request as httpRequest, type IncomingHttpHeaders } from "node:http";
@@ -13,7 +12,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { emptyIndex, saveIndex } from "../../services/lib/index.mjs";
+import { emptyIndex, saveIndex } from "../../src/lib/photo-model/index.mjs";
 import { LEGACY_REDIRECTS } from "../../src/lib/redirects.mjs";
 import { SWITCH_MENU_PROJECT_URL } from "../../src/lib/switchMenuEmbed";
 import { BUILT, DIST, ENTRY, ROOT, redirectTargetExists, writeupPages } from "./site";
@@ -129,7 +128,6 @@ describe.skipIf(!RUN)("Node server (server.mjs over dist/)", () => {
     const res = await get("/healthz");
     expect(res.status).toBe(200);
     expect(res.headers["cache-control"]).toBe("no-store");
-    // scripts/uptime.mjs compares this with main to catch a deploy that failed.
     expect(JSON.parse(res.body)).toEqual({ ok: true, sha: TEST_SHA });
     expect((await get("/healthz", {}, "HEAD")).status).toBe(200);
   });
@@ -158,7 +156,7 @@ describe.skipIf(!RUN)("Node server (server.mjs over dist/)", () => {
       }
     });
 
-    it("leaves a request without X-Forwarded-Proto alone (the healthcheck, local probes)", async () => {
+    it("leaves a request without X-Forwarded-Proto alone (a local health check)", async () => {
       const res = await get("/");
       expect(res.status).toBe(200);
       expect(res.headers["strict-transport-security"]).toBeUndefined();
@@ -324,7 +322,7 @@ describe.skipIf(!RUN)("Node server (server.mjs over dist/)", () => {
       expect(res.body).toContain(`window.location.replace("${SWITCH_MENU_PROJECT_URL}")`);
     });
 
-    it("(regression) lets the embed call the RAWG proxy from behind the proxy", async () => {
+    it("(regression) lets the embed call the RAWG proxy from behind the proxy in front", async () => {
       const fromEmbed = { ...viaProxy, referer: `https://${HOST}/switch-menu/`, "sec-fetch-site": "same-origin", "sec-fetch-dest": "empty" };
       const res = await get("/api/rawg/platforms", fromEmbed);
       expect(res.status, res.body).toBe(200);

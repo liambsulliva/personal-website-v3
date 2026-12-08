@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { loadRenderers } from "astro:container";
 import { getContainerRenderer as reactRenderer } from "@astrojs/react";
-import { emptyIndex, saveIndex } from "../../services/lib/index.mjs";
+import { emptyIndex, saveIndex } from "../../src/lib/photo-model/index.mjs";
 import { albumDetails, findAlbum, listAlbums, toAlbumCard, toAlbumView } from "../../src/lib/albums";
 
 let dir: string;

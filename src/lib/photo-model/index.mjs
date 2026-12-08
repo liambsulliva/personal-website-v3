@@ -1,6 +1,6 @@
 // The photo index: one JSON file, written only by the `photos` service and
 // replaced atomically, so any reader sees a whole version. Read by `img` and
-// the site..
+// the site.
 //
 //   photos  { <id>: Photo }   id is the old Cloudinary public_id, or 20 random characters
 //   folders { <folder path>: Folder }   every album folder (lib/albums.mjs)
@@ -11,7 +11,7 @@
 // of that file), ino (the folder's inode), broken (why the file can't be used; the
 // values are then its last good ones), unsaved (the file has yet to be written).
 //
-// Photo: kind ("photo" | "site"), path (relative to Published, "/" separated),
+// Photo: kind ("photo" | "site"), path (relative to the library, "/" separated),
 // sig ("size:mtimeMs", to skip unchanged files), hash (sha256), version (first
 // 12 of it, the URL's v), width, height (after EXIF orientation), bytes,
 // format, takenAt ("YYYY-MM-DDTHH:MM:SS", camera time, or null), createdAt,

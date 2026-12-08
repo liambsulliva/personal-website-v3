@@ -30,7 +30,7 @@ export type GalleryPhoto = {
 // ── Gallery (v2 CloudinaryFetcher) ──────────────────────────────
 const PREVIEW_TRANSFORM = "c_limit,f_auto,q_auto";
 const LIGHTBOX_TRANSFORM = "c_limit,f_auto,q_auto:best";
-// The resizer's own widths (the image service/transforms.mjs): it snaps up to
+// The resizer's own widths: it snaps up to
 // these, so anything else would be another URL for the same bytes.
 const PREVIEW_WIDTHS = [PLACEHOLDER_WIDTH, 640, 800, 960, 1200, 1280];
 const PREVIEW_MAX_WIDTH = 1280;

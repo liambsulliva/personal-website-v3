@@ -4,9 +4,8 @@ import bundled from "../data/cloudinary-manifest.json";
 import { IMAGE_BASE } from "./photoIndex";
 
 /**
- * URLs for site imagery (public_id under site/…, files in _site).
- * The transforms are Cloudinary's, which the resizer on the server understands
- * (the image service). Every URL is f_auto,q_auto. Fixed slots use c_fill + g_auto
+ * URLs for site imagery (public_id under site/…). The transforms are
+ * Cloudinary's, which the image resizer understands. Every URL is f_auto,q_auto. Fixed slots use c_fill + g_auto
  * (smart crop); free-aspect figures use c_limit.
  *
  * CldImage skips ids that aren't in the manifest. The CMS writes new covers

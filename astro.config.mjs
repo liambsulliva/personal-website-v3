@@ -34,8 +34,7 @@ export default defineConfig({
       wrap: false,
     },
   },
-  // The server. Standalone, not middleware: its
-  // handler serves dist/client before the app. server.mjs imports that handler
+  // Standalone, not middleware: its handler serves dist/client before the app. server.mjs imports that handler
   // with autostart off and wraps it.
   adapter: node({ mode: "standalone" }),
   security: {
