@@ -85,6 +85,12 @@ const { resume = false } = Astro.props;
   /* Desktop lobby unit: 1 Figma px × --lobby-u. Solved so the baseline of
      "museum." meets the cap-top of "Me" (hero is top-anchored, nav is
      bottom-anchored, so the unit follows the viewport height). */
+  /* Tablet: the nav gap halfway between the phone's 12px and desktop's 18. */
+  @media (min-width: 768px) {
+    .lobby-nav {
+      gap: 15px;
+    }
+  }
   @media (min-width: 1000px) {
     main {
       --lobby-u: clamp(0.6px, calc((100dvh - 215.6px) / 636.4), 1.1px);
