@@ -36,6 +36,7 @@ import {
   TILE_RADIUS,
   allFinished,
   alphaOf,
+  BACKDROP_ALPHA,
   bestLoadedSrc,
   boxOf,
   createFlyer,
@@ -968,8 +969,8 @@ export default function PhotoGallery({
   };
 
   /** Handoff done: the real slide is showing, so the backdrop can darken in.
-   *  The tile stays hidden until the backdrop is fully opaque, so it never
-   *  reappears in the grid while the lightbox is see-through. */
+   *  The tile stays hidden until the backdrop has darkened in, so it never
+   *  shows at full strength behind the lightbox. */
   const landOpen = async (flight: Flight) => {
     flight.animations.forEach((animation) => animation.cancel());
     flight.animations = [];
@@ -978,7 +979,7 @@ export default function PhotoGallery({
     flight.phase = "darken";
     mark("O5-darken");
     setBackdrop(true);
-    await whenFrame(() => alphaOf(document.querySelector(".yarl__container"), "backgroundColor") === 1, 1000);
+    await whenFrame(() => (alphaOf(document.querySelector(".yarl__container"), "backgroundColor") ?? 0) >= BACKDROP_ALPHA, 1000);
     if (flightRef.current !== flight) return;
     mark("O6-tile");
     land(flight);
