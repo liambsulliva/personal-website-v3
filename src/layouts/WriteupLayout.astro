@@ -11,6 +11,7 @@ import Badge from "../components/cards/Badge.astro";
 import WriteupButton from "../components/writeup/WriteupButton.astro";
 import CldImage from "../components/media/CldImage.astro";
 import Icon from "../components/icons/Icon.astro";
+import IconButton from "../components/chrome/IconButton.astro";
 import { sectionByKey } from "../lib/sections";
 import { formatFullDate, readingTime } from "../lib/content";
 import type { TocItem } from "../lib/toc";
@@ -166,6 +167,14 @@ const showMetaBar = Boolean(data.tools?.length || articleMeta || hasButtons);
       }
     </div>
   </div>
+  <template data-code-copy>
+    <IconButton label="Copy code" iconSize={20} class="code-copy">
+      <Fragment slot="icon">
+        <Icon name="clipboard" size={20} />
+        <Icon name="check" size={20} />
+      </Fragment>
+    </IconButton>
+  </template>
 </SubpageLayout>
 
 <style>
@@ -197,6 +206,37 @@ const showMetaBar = Boolean(data.tools?.length || articleMeta || hasButtons);
 </style>
 
 <script>
+  // Shiki blocks get a copy button, cloned from the server-rendered IconButton so it keeps its hover and tooltip.
+  const copyButton = document.querySelector<HTMLTemplateElement>("template[data-code-copy]");
+  if (copyButton) {
+    document.querySelectorAll<HTMLPreElement>(".writeup-article pre.astro-code").forEach((pre) => {
+      const block = document.createElement("div");
+      block.className = "code-block";
+      pre.replaceWith(block);
+      const button = copyButton.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      block.append(pre, button);
+      const hit = button.querySelector("button")!;
+      const tooltip = button.querySelector(".icon-button__tooltip")!;
+      let reset = 0;
+      hit.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(pre.innerText.replace(/\n$/, ""));
+        } catch {
+          return;
+        }
+        button.toggleAttribute("data-copied", true);
+        hit.setAttribute("aria-label", "Copied");
+        tooltip.textContent = "Copied";
+        clearTimeout(reset);
+        reset = window.setTimeout(() => {
+          button.toggleAttribute("data-copied", false);
+          hit.setAttribute("aria-label", "Copy code");
+          tooltip.textContent = "Copy code";
+        }, 2000);
+      });
+    });
+  }
+
   // Active TOC heading: the last h2 whose top has crossed 30% of the viewport.
   const toc = document.querySelector<HTMLElement>("[data-toc]");
   if (toc) {
