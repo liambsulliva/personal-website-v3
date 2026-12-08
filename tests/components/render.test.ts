@@ -442,7 +442,7 @@ describe("ProgressiveImage (photography islands)", () => {
 });
 
 describe("Video", () => {
-  it("renders a Cloudinary video with controls and poster for seeded ids", async () => {
+  it("renders a video with controls and poster for seeded ids", async () => {
     const html = await container.renderToString(Video, {
       props: {
         id: "site/entries/the-license-is-a-paper-tiger/melee-vita",
@@ -452,8 +452,8 @@ describe("Video", () => {
     expect(html).toContain("<video");
     expect(html).toContain("controls");
     expect(html).toContain('aria-label="Melee on PS Vita"');
-    expect(html).toContain("/video/upload/f_auto:video,q_auto/site/entries/the-license-is-a-paper-tiger/melee-vita.mp4");
-    expect(html).toContain("poster=");
+    expect(html).toContain('src="/img/upload/site/entries/the-license-is-a-paper-tiger/melee-vita.mp4"');
+    expect(html).toContain('poster="/img/upload/f_auto,q_auto,c_limit,w_1920/site/entries/the-license-is-a-paper-tiger/melee-vita-poster"');
   });
 
   it("omits the video tag when the id is missing from the manifest", async () => {
