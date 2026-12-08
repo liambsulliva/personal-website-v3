@@ -77,17 +77,16 @@ const vars = [
     margin-right: -7px;
   }
 
-  /* Tablet: halfway between the phone sizes and desktop's 1x Figma sizes,
-     as the lobby hero does. */
+  /* Tablet: 40% of the way from the phone sizes to desktop's 1x Figma sizes. */
   @media (min-width: 768px) {
     .navlink {
-      --size: calc((var(--size-m) + var(--size-d) * 1px) / 2);
-      --gap: calc((var(--gap-m) + var(--gap-d) * 1px) / 2);
-      --slot: calc((var(--slot-m) + var(--slot-d) * 1px) / 2);
-      --glyph-size: calc((var(--glyph-size-m) + var(--glyph-size-d) * 1px) / 2);
+      --size: calc(var(--size-m) * 0.6 + var(--size-d) * 0.4px);
+      --gap: calc(var(--gap-m) * 0.6 + var(--gap-d) * 0.4px);
+      --slot: calc(var(--slot-m) * 0.6 + var(--slot-d) * 0.4px);
+      --glyph-size: calc(var(--glyph-size-m) * 0.6 + var(--glyph-size-d) * 0.4px);
     }
     .navlink[data-centered] {
-      margin-right: -9.5px;
+      margin-right: -9px;
     }
   }
 
