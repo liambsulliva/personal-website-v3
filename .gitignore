@@ -78,6 +78,17 @@ Desktop.ini
 # Hosting notes, kept out of the public repo
 docs/
 
+# Media the site serves, kept out of the public repo
+/assets/
+/public/brand/
+/public/favicon/
+/public/layouts/
+/public/presentation/
+/public/switch-menu/
+/public/pitch-deck.pdf
+/public/Resume.pdf
+/src/data/resume.pdf
+
 # Optional local debug
 *.local
 

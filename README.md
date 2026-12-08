@@ -82,7 +82,7 @@ v2's upload, delete, and tag-editing routes and its admin dashboard are not part
 
 ## The Switch menu embed
 
-The Switch menu demo comes from [switch-react-menu](https://github.com/liambsulliva/switch-react-menu), a separate repo. A GitHub Action there publishes the bundle to `public/switch-menu` in this repo. The `MAIN_SITE_REPO` variable in that repo decides which site repo receives the bundle.
+The Switch menu demo comes from [switch-react-menu](https://github.com/liambsulliva/switch-react-menu), a separate repo. The site serves its built bundle at `/switch-menu/`.
 
 The embed reads its game data through `/api/rawg`, which answers only requests from the embed. The RAWG key stays on the server.
 
@@ -101,7 +101,7 @@ To run it yourself, you need:
 - Node.js 24, pinned in `.nvmrc` and `package.json`
 - npm
 
-The Switch embed's game data needs a RAWG key. Images come from the live resizer, so they're missing from a local run.
+The site's media (PDFs, images, fonts and the Switch menu bundle) isn't in this repo, so a build and the tests need it copied into `public/`, `assets/` and `src/data/` first. The Switch embed's game data needs a RAWG key. Images come from the live resizer, so they're missing from a local run.
 
 ## Environment variables
 

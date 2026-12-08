@@ -27,6 +27,7 @@ liambsullivan.com. The global rules in `~/.dotagents/AGENTS.md` apply. This file
 - The manifest holds the size of each site image. The dashboard writes it; when you add a site image by hand, add its size too, or the image renders as a skeleton.
 - `/photography` and its JSON routes answer `private, no-cache`. `/writing` and `/img/*` are cached at the edge per their `Cache-Control`.
 - `src/pages/maintenance.astro` is the page visitors see while the site is down. A copy of it is served from elsewhere, so a header or footer change needs that copy refreshed; tell Liam when you change either.
+- Media the site serves (PDFs, images, fonts, the Switch menu bundle) isn't in this repo. `.gitignore` covers its paths; never commit a file there. A build and the tests need those files in place.
 - Content comes from the cms-dashboard repo, which commits `src/content/` and the manifest. A schema change in `src/content.config.ts` needs the matching change there.
 
 # 5. Deployment
