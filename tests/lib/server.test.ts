@@ -1,15 +1,7 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getBerlinPosts } from "../../src/lib/berlin";
 import { clearOriginCache } from "../../src/lib/originCache";
 import { publicTags } from "../../src/lib/photoSearch";
-import {
-  isRawgProxyRequestAllowed,
-  isSwitchMenuDocumentPath,
-  isSwitchMenuEmbedRequest,
-  SWITCH_MENU_PROJECT_URL,
-} from "../../src/lib/switchMenuEmbed";
 import { PRE_PAINT_STATE } from "../../integrations/criticalCss.mjs";
 
 afterEach(() => {
@@ -93,73 +85,6 @@ describe("getBerlinPosts", () => {
     } finally {
       vi.useRealTimers();
     }
-  });
-});
-
-describe("Switch embed guards", () => {
-  const origin = "https://example.test";
-
-  it("treats only the bare /switch-menu document as the embed page", () => {
-    expect(isSwitchMenuDocumentPath("/switch-menu")).toBe(true);
-    expect(isSwitchMenuDocumentPath("/switch-menu/")).toBe(true);
-    expect(isSwitchMenuDocumentPath("/switch-menu/assets/App.js")).toBe(false);
-  });
-
-  it("recognises iframe loads from the write-up and sends direct visits to it", () => {
-    // The embed links to whichever write-up the constant names; this only checks it's a write-up that exists.
-    expect(SWITCH_MENU_PROJECT_URL).toMatch(/^\/engineering\/[a-z0-9-]+\/$/);
-    const slug = SWITCH_MENU_PROJECT_URL.split("/")[2];
-    expect(existsSync(join(import.meta.dirname, "../../src/content/entries", `${slug}.mdx`))).toBe(true);
-    expect(
-      isSwitchMenuEmbedRequest(
-        new Request(`${origin}/switch-menu/`, {
-          headers: { "sec-fetch-dest": "iframe" },
-        }),
-      ),
-    ).toBe(true);
-    expect(
-      isSwitchMenuEmbedRequest(
-        new Request(`${origin}/switch-menu/`, {
-          headers: { referer: `${origin}${SWITCH_MENU_PROJECT_URL}` },
-        }),
-      ),
-    ).toBe(true);
-    expect(
-      isSwitchMenuEmbedRequest(new Request(`${origin}/switch-menu/`)),
-    ).toBe(false);
-    expect(
-      isSwitchMenuEmbedRequest(
-        new Request(`${origin}/switch-menu/`, {
-          headers: {
-            referer: `https://evil.example${SWITCH_MENU_PROJECT_URL}`,
-          },
-        }),
-      ),
-    ).toBe(false);
-  });
-
-  it("only lets the embed itself call the RAWG proxy", () => {
-    const fromEmbed = new Request(`${origin}/api/rawg/games`, {
-      headers: {
-        referer: `${origin}/switch-menu/`,
-        "sec-fetch-site": "same-origin",
-        "sec-fetch-dest": "empty",
-      },
-    });
-    expect(isRawgProxyRequestAllowed(fromEmbed)).toBe(true);
-    expect(
-      isRawgProxyRequestAllowed(new Request(`${origin}/api/rawg/games`)),
-    ).toBe(false);
-    expect(
-      isRawgProxyRequestAllowed(
-        new Request(`${origin}/api/rawg/games`, {
-          headers: {
-            referer: `${origin}/switch-menu/`,
-            "sec-fetch-site": "cross-site",
-          },
-        }),
-      ),
-    ).toBe(false);
   });
 });
 

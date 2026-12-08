@@ -5,7 +5,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { SWITCH_MENU_PROJECT_URL } from "../../src/lib/switchMenuEmbed";
 import { BUILT, STATIC, writeupPages } from "./site";
 
 const FIRST_WRITEUP = writeupPages()[0] ?? "index.html";
@@ -32,13 +31,15 @@ describe.skipIf(!BUILT)("Prerendered output", () => {
     for (const page of pages) expect(existsSync(join(STATIC, page)), page).toBe(true);
   });
 
-  it("ships robots.txt pointing at the sitemap and no switch-menu source maps", () => {
+  it("ships robots.txt pointing at the sitemap", () => {
     const robots = readFileSync(join(STATIC, "robots.txt"), "utf8");
     expect(robots).toMatch(/Sitemap: https:\/\/[^\s]+\/sitemap\.xml/);
     expect(robots).toMatch(/Disallow: \/api\//);
-    const assets = join(STATIC, "switch-menu/assets");
-    expect(readdirSync(assets).filter((file) => file.endsWith(".map"))).toEqual([]);
-    expect(readFileSync(join(STATIC, "switch-menu/index.html"), "utf8")).toContain(SWITCH_MENU_PROJECT_URL);
+  });
+
+  it("embeds the Switch menu from its own subdomain", () => {
+    const html = readFileSync(join(STATIC, "engineering/switch-react-menu/index.html"), "utf8");
+    expect(html).toContain('src="https://switch.liambsullivan.com/"');
   });
 
   it("inlines critical CSS and defers the stylesheets on prerendered pages", () => {

@@ -1,12 +1,12 @@
 // The Node build's routing, tested against the real server: server.mjs over
 // the built dist/, started on a free port with tests/build/upstream-stub.mjs
-// preloaded in place of RAWG and WordPress, and a small photo index. Runs after
+// preloaded in place of WordPress, and a small photo index. Runs after
 // `npm run test:build`; skipped otherwise.
 //
 // The cases marked (regression) are the ones a plain adapter swap gets wrong;
 // each fails against such a build (SITE_DIST / SITE_ENTRY in ./site.ts).
 import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { request as httpRequest, type IncomingHttpHeaders } from "node:http";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -14,17 +14,10 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { emptyIndex, saveIndex } from "../../src/lib/photo-model/index.mjs";
 import { LEGACY_REDIRECTS } from "../../src/lib/redirects.mjs";
-import { SWITCH_MENU_PROJECT_URL } from "../../src/lib/switchMenuEmbed";
 import { BUILT, DIST, ENTRY, ROOT, redirectTargetExists, writeupPages } from "./site";
 
 const RUN = BUILT;
 const HOST = "liambsullivan.com";
-
-// Credentials the server gets at start, never at build: the stub refuses
-// any other, so a route that answers proves it read these at runtime.
-const SECRETS = {
-  RAWG_API_KEY: "runtime-rawg-4b2d",
-};
 
 type Reply = { status: number; headers: IncomingHttpHeaders; body: string };
 type Call = { upstream: string; path?: string; expression?: string; authorized?: boolean };
@@ -99,7 +92,6 @@ beforeAll(async () => {
       PORT: String(port),
       PHOTO_INDEX_FILE: join(scratch, "index.json"),
       SITE_SHA: TEST_SHA,
-      ...SECRETS,
       UPSTREAM_LOG: join(scratch, "upstream.log"),
     },
     stdio: ["ignore", "pipe", "pipe"],
@@ -151,7 +143,7 @@ describe.skipIf(!RUN)("Node server (server.mjs over dist/)", () => {
     });
 
     it("(regression) gives every https response the HSTS header", async () => {
-      for (const path of ["/", "/other-work", "/switch-menu/", "/favicon/icon-light.svg", "/nope"]) {
+      for (const path of ["/", "/other-work", "/favicon/icon-light.svg", "/nope"]) {
         expect((await get(path, viaProxy)).headers["strict-transport-security"], path).toBe("max-age=63072000");
       }
     });
@@ -300,82 +292,6 @@ describe.skipIf(!RUN)("Node server (server.mjs over dist/)", () => {
     });
   });
 
-  describe("Switch menu", () => {
-    const frame = {
-      "content-security-policy": "frame-ancestors 'self'",
-      "x-frame-options": "SAMEORIGIN",
-      "referrer-policy": "same-origin",
-    };
-
-    it("(regression) sends the frame headers on the embed and its assets", async () => {
-      const asset = readdirSync(join(DIST, "client/switch-menu/assets")).find((file) => file.endsWith(".js"))!;
-      for (const path of ["/switch-menu/", "/switch-menu", `/switch-menu/assets/${asset}`]) {
-        const res = await get(path);
-        expect(res.status, path).toBe(200);
-        expect(res.headers, path).toEqual(expect.objectContaining(frame));
-      }
-    });
-
-    it("sends a direct visit to the write-up", async () => {
-      // The document itself redirects when it isn't framed.
-      const res = await get("/switch-menu/");
-      expect(res.body).toContain(`window.location.replace("${SWITCH_MENU_PROJECT_URL}")`);
-    });
-
-    it("(regression) lets the embed call the RAWG proxy from behind the proxy in front", async () => {
-      const fromEmbed = { ...viaProxy, referer: `https://${HOST}/switch-menu/`, "sec-fetch-site": "same-origin", "sec-fetch-dest": "empty" };
-      const res = await get("/api/rawg/platforms", fromEmbed);
-      expect(res.status, res.body).toBe(200);
-      expect(JSON.parse(res.body).results[0].name).toBe("Nintendo Switch");
-      expect(res.headers["cache-control"]).toBe("private, max-age=300");
-      expect(calls().filter((call) => call.upstream === "rawg").every((call) => call.authorized)).toBe(true);
-    });
-
-    it("(regression) strips the RAWG key from the paging links it passes on", async () => {
-      const fromEmbed = { ...viaProxy, referer: `https://${HOST}/switch-menu/`, "sec-fetch-site": "same-origin", "sec-fetch-dest": "empty" };
-      const res = await get("/api/rawg/games?search=zelda", fromEmbed);
-      expect(res.status, res.body).toBe(200);
-      expect(res.body).not.toContain(SECRETS.RAWG_API_KEY);
-      const { next, previous } = JSON.parse(res.body);
-      expect(new URL(next).searchParams.has("key")).toBe(false);
-      expect(new URL(next).searchParams.get("search")).toBe("zelda");
-      expect(new URL(next).searchParams.get("page")).toBe("2");
-      expect(previous).toBe("https://api.rawg.io/api/games");
-    });
-
-    it("refuses the RAWG proxy without the embed's Referer, or from another host", async () => {
-      expect((await get("/api/rawg/platforms", viaProxy)).status).toBe(403);
-      const elsewhere = { ...viaProxy, referer: "https://evil.example/switch-menu/" };
-      expect((await get("/api/rawg/platforms", elsewhere)).status).toBe(403);
-      // An unlisted Host is not trusted, so it can't vouch for a matching Referer.
-      const spoofed = { ...viaProxy, host: "evil.example", referer: "https://evil.example/switch-menu/" };
-      expect((await get("/api/rawg/platforms", spoofed)).status).toBe(403);
-    });
-  });
-
-  describe("secrets", () => {
-    it("has none of the secrets in the build output", () => {
-      const values = [...Object.values(SECRETS)];
-      // A developer's own .env is what Astro would inline into the bundle.
-      const env = join(ROOT, ".env");
-      if (existsSync(env)) {
-        for (const line of readFileSync(env, "utf8").split("\n")) {
-          const [, key, value] = line.match(/^\s*(RAWG_API_KEY)\s*=\s*"?([^"\s]+)"?/) ?? [];
-          if (key && value) values.push(value);
-        }
-      }
-      const files = (dir: string): string[] =>
-        readdirSync(dir).flatMap((name) => {
-          const path = join(dir, name);
-          return statSync(path).isDirectory() ? files(path) : [path];
-        });
-      for (const file of files(join(DIST, "server")).filter((f) => /\.m?js$/.test(f))) {
-        const code = readFileSync(file, "utf8");
-        for (const value of values) expect(code.includes(value), `${value.slice(0, 4)}… in ${file}`).toBe(false);
-      }
-    });
-  });
-
   it("made no outbound request the stub doesn't know", () => {
     expect(calls().filter((call) => call.upstream === "refused")).toEqual([]);
   });
@@ -390,8 +306,7 @@ describe.skipIf(!RUN)("Node server (server.mjs over dist/)", () => {
         PORT: String(exitPort),
         CLOUDINARY_CLOUD_NAME: "stub-cloud",
         SITE_SHA: TEST_SHA,
-        ...SECRETS,
-        UPSTREAM_LOG: join(scratch, "upstream-sigterm.log"),
+          UPSTREAM_LOG: join(scratch, "upstream-sigterm.log"),
       },
       stdio: ["ignore", "pipe", "pipe"],
     });

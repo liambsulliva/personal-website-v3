@@ -46,7 +46,7 @@ export default function criticalCss() {
         let pages = 0;
         for await (const file of htmlFiles(root)) {
           const html = await readFile(file, "utf8");
-          // Only Astro pages; public/ apps (switch-menu) bring their own CSS.
+          // Only Astro pages; other HTML in public/ brings its own CSS.
           if (!html.includes('href="/_astro/')) continue;
           await writeFile(file, await beasties.process(html));
           pages++;

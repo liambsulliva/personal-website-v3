@@ -6,7 +6,6 @@
 //   http:// or www.      308 to https://liambsullivan.com, path and query kept;
 //                        every https response carries the HSTS header
 //   legacy v2 URLs       301 with the query string, slash or not (src/lib/redirects.mjs)
-//   /switch-menu/…       frame headers that keep the embed same-origin
 //
 // The scheme comes from X-Forwarded-Proto, which the proxy in front sets. A
 // request without it (a local health check) is neither redirected nor given HSTS.
@@ -16,12 +15,6 @@
 import { createServer } from "node:http";
 import { legacyRedirect } from "./src/lib/redirects.mjs";
 
-// On the assets and the document itself, `/switch-menu/` included.
-const SWITCH_MENU_HEADERS = {
-  "Content-Security-Policy": "frame-ancestors 'self'",
-  "X-Frame-Options": "SAMEORIGIN",
-  "Referrer-Policy": "same-origin",
-};
 // The commit this server was built from, so a check from outside can tell a
 // deploy that never happened from one still building.
 const HEALTH = `${JSON.stringify({ ok: true, sha: process.env.SITE_SHA || "unknown" })}\n`;
@@ -29,8 +22,6 @@ const HEALTH = `${JSON.stringify({ ok: true, sha: process.env.SITE_SHA || "unkno
 const APEX = "liambsullivan.com";
 // Two years, no includeSubDomains (other subdomains live elsewhere).
 const HSTS = "max-age=63072000";
-
-const isSwitchMenu = (path) => path === "/switch-menu" || path.startsWith("/switch-menu/");
 
 // The entry would start its own server on import in standalone mode.
 process.env.ASTRO_NODE_AUTOSTART = "disabled";
@@ -64,10 +55,6 @@ const server = createServer((req, res) => {
     res.writeHead(301, { Location: location, "Cache-Control": "public, max-age=0, must-revalidate" });
     res.end();
     return;
-  }
-
-  if (isSwitchMenu(path)) {
-    for (const [name, value] of Object.entries(SWITCH_MENU_HEADERS)) res.setHeader(name, value);
   }
 
   astro(req, res);

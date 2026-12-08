@@ -20,14 +20,14 @@ liambsullivan.com. The global rules in `~/.dotagents/AGENTS.md` apply. This file
 
 # 4. Architecture
 
-- `server.mjs` wraps Astro's handler. It answers `/healthz` with `{ok, sha}`, sends `www` and `http://` to `https://liambsullivan.com` with HSTS, serves the legacy v2 redirects (`src/lib/redirects.mjs`) and sets the `/switch-menu` frame headers. It trusts `X-Forwarded-Proto` from the proxy in front of it.
+- `server.mjs` wraps Astro's handler. It answers `/healthz` with `{ok, sha}`, sends `www` and `http://` to `https://liambsullivan.com` with HSTS, and serves the legacy v2 redirects (`src/lib/redirects.mjs`). It trusts `X-Forwarded-Proto` from the proxy in front of it.
 - Photos and site images are same-origin `/img` URLs in Cloudinary's transform format (`/img/upload/<transform>/v<version>/<id>.<ext>`). The image service can answer `503 Busy` under load, so client code must handle a failed image (`ProgressiveImage` retries).
 - The site reads a photo index from disk (`PHOTO_INDEX_FILE`). `src/lib/photo-model` (`albums.mjs`, `index.mjs`) turns it into photos and albums, and the image service shares that code, so keep it free of dependencies, apart from `index.mjs`'s file reads.
 - Names that say Cloudinary (`src/lib/cloudinary.ts`, `/api/cloudinary/*`, `src/data/cloudinary-manifest.json`) are the current image pipeline under old names. Other systems call those routes, so don't rename them.
 - The manifest holds the size of each site image. The dashboard writes it; when you add a site image by hand, add its size too, or the image renders as a skeleton.
 - `/photography` and its JSON routes answer `private, no-cache`. `/writing` and `/img/*` are cached at the edge per their `Cache-Control`.
 - `src/pages/maintenance.astro` is the page visitors see while the site is down. A copy of it is served from elsewhere, so a header or footer change needs that copy refreshed; tell Liam when you change either.
-- Media the site serves (PDFs, images, fonts, the Switch menu bundle) isn't in this repo. `.gitignore` covers its paths; never commit a file there. A build and the tests need those files in place.
+- Media the site serves (PDFs, images, fonts) isn't in this repo. `.gitignore` covers its paths; never commit a file there. A build and the tests need those files in place.
 - Content comes from the cms-dashboard repo, which commits `src/content/` and the manifest. A schema change in `src/content.config.ts` needs the matching change there.
 
 # 5. Deployment

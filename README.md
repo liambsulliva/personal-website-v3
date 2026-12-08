@@ -76,15 +76,12 @@ All routes are read-only. The photo routes kept their old names when the photos 
 - `GET /api/cloudinary/tags` returns the public photo tags. It leaves out `featured` and tags that start with `_`.
 - `GET /api/cloudinary/pool` returns every photo for one tag, or for All when no tag is given. The gallery shuffles that set in the browser, so each tag shows a random selection.
 - `GET /api/cloudinary/album?slug=` returns one album's own photos in order, and its sub-albums. The slug is its path, such as `2026-otakon-2026/day-1`.
-- `GET /api/rawg/*` proxies RAWG for the Switch menu embed. It only answers requests from the embed, so the key never reaches the browser.
 
 v2's upload, delete, and tag-editing routes and its admin dashboard are not part of this repo.
 
 ## The Switch menu embed
 
-The Switch menu demo comes from [switch-react-menu](https://github.com/liambsulliva/switch-react-menu), a separate repo. The site serves its built bundle at `/switch-menu/`.
-
-The embed reads its game data through `/api/rawg`, which answers only requests from the embed. The RAWG key stays on the server.
+The Switch menu demo comes from [switch-react-menu](https://github.com/liambsulliva/switch-react-menu), a separate repo deployed on its own at `switch.liambsullivan.com`. The write-up frames it from there, and that deployment fetches its own game data from RAWG.
 
 ## The CMS dashboard
 
@@ -101,23 +98,19 @@ To run it yourself, you need:
 - Node.js 24, pinned in `.nvmrc` and `package.json`
 - npm
 
-The site's media (PDFs, images, fonts and the Switch menu bundle) isn't in this repo, so a build and the tests need it copied into `public/`, `assets/` and `src/data/` first. The Switch embed's game data needs a RAWG key. Images come from the live resizer, so they're missing from a local run.
+The site's media (PDFs, images and fonts) isn't in this repo, so a build and the tests need it copied into `public/`, `assets/` and `src/data/` first. Images come from the live resizer, so they're missing from a local run.
 
 ## Environment variables
 
 Copy `.env.example` to `.env` in the project root, then fill in the values:
 
 ```bash
-RAWG_API_KEY=your_rawg_api_key
 PHOTO_INDEX_FILE=a copy of the photo index
 ```
 
-| Variable           | Needed for                                                                          |
-| ------------------ | ----------------------------------------------------------------------------------- |
-| `RAWG_API_KEY`     | The Switch menu embed's game data. Without it, the embed's game data returns a 503. |
-| `PHOTO_INDEX_FILE` | `/photography`. Without it, the page has no photos.                                 |
-
-Keep `RAWG_API_KEY` server-only, so don't prefix it with `PUBLIC_` or `VITE_`.
+| Variable           | Needed for                                          |
+| ------------------ | --------------------------------------------------- |
+| `PHOTO_INDEX_FILE` | `/photography`. Without it, the page has no photos. |
 
 ## Commands
 
@@ -170,9 +163,6 @@ An ID that isn't in the manifest yet renders as a skeleton. Upload the image in 
 
 **Why are there no Berlin posts?**
 The feed comes back empty when WordPress returns an error or can't be reached. The rest of the Writing page still renders.
-
-**Why does the Switch embed's game data return a 503?**
-`RAWG_API_KEY` is missing on the server. Set it in `.env`.
 
 **Where is the admin dashboard?**
 v2 had one. Content editing moved to a separate dashboard repo, described in [The CMS dashboard](#the-cms-dashboard). Photo tags are edited in the dashboard.

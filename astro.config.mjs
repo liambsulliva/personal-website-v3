@@ -11,7 +11,7 @@ import { astroRedirects } from "./src/lib/redirects.mjs";
 
 // Hosts the server may take its URL from. Without a match Astro ignores the
 // Host and X-Forwarded-Host headers and the request URL becomes
-// https://localhost/…, which fails every same-origin check (the RAWG proxy).
+// https://localhost/….
 // The protocol pattern also limits which X-Forwarded-Proto values it trusts.
 const ALLOWED_HOSTS = ["liambsullivan.com", "www.liambsullivan.com", "staging.liambsullivan.com"];
 
@@ -44,7 +44,6 @@ export default defineConfig({
     // Read through src/lib/serverEnv.ts, which says why.
     schema: {
       PHOTO_INDEX_FILE: envField.string({ context: "server", access: "secret", optional: true }),
-      RAWG_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
       // A writable volume for the last good resume PDF (src/lib/resumeStore.ts).
       RESUME_CACHE_DIR: envField.string({ context: "server", access: "secret", optional: true }),
     },
