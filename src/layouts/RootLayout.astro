@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import ReducedMotion from "../components/chrome/ReducedMotion.astro";
+import ResumeSheet from "../components/chrome/ResumeSheet.astro";
 import geist400 from "@fontsource/geist-sans/files/geist-sans-latin-400-normal.woff2?url";
 import geist500 from "@fontsource/geist-sans/files/geist-sans-latin-500-normal.woff2?url";
 import geist600 from "@fontsource/geist-sans/files/geist-sans-latin-600-normal.woff2?url";
@@ -129,6 +130,7 @@ const criticalFontFaces = [
     </a>
     <ReducedMotion />
     <slot />
+    <ResumeSheet />
     <script>
       import "../scripts/controls";
     </script>

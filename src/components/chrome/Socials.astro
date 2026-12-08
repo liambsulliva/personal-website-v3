@@ -10,7 +10,8 @@ import { SOCIALS } from "../../lib/sections";
         icon={social.icon}
         label={social.label}
         href={social.href}
-        external
+        external={!("opensSheet" in social)}
+        attrs={"opensSheet" in social ? { "data-resume-sheet": "" } : {}}
       />
     ))
   }

@@ -10,10 +10,23 @@ import Socials from "../components/chrome/Socials.astro";
 import NavLink from "../components/chrome/NavLink.astro";
 import Logomark from "../components/chrome/Logomark.astro";
 import Timer from "../components/chrome/Timer.astro";
-import { SECTIONS } from "../lib/sections";
+import { RESUME_URL, SECTIONS } from "../lib/sections";
+
+interface Props {
+  /** /resume: the lobby with the resume open over it. */
+  resume?: boolean;
+}
+const { resume = false } = Astro.props;
 ---
 
-<RootLayout title="Liam Sullivan">
+<RootLayout title={resume ? "Resume · Liam Sullivan" : "Liam Sullivan"}>
+  {
+    resume && (
+      <noscript slot="head">
+        <meta http-equiv="refresh" content={`0; url=${RESUME_URL}`} />
+      </noscript>
+    )
+  }
   <script is:inline slot="head">
     (() => {
       const root = document.documentElement;

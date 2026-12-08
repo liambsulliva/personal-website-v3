@@ -17,7 +17,8 @@
     "test:watch": "vitest",
     "test:build": "npm run build && vitest run",
     "photos:albums": "node scripts/photo-albums.mjs",
-    "maintenance:page": "node scripts/maintenance-page.mjs"
+    "maintenance:page": "node scripts/maintenance-page.mjs",
+    "resume:snapshot": "node scripts/resume-snapshot.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

@@ -265,11 +265,12 @@ describe("Callout", () => {
 });
 
 describe("Socials", () => {
-  it("renders Resume, GitHub and LinkedIn as labelled outbound links", async () => {
+  it("renders Resume as an in-page link and GitHub, LinkedIn as outbound", async () => {
     const html = await container.renderToString(Socials);
     for (const label of ["Resume", "GitHub", "LinkedIn"])
       expect(html).toContain(`aria-label="${label}"`);
-    expect(html.match(/target="_blank"/g)).toHaveLength(3);
+    expect(html).toContain('href="/resume"');
+    expect(html.match(/target="_blank"/g)).toHaveLength(2);
   });
 });
 

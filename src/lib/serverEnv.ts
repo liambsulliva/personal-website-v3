@@ -7,7 +7,7 @@
 // at runtime. astro:env secrets are always read from the environment the
 // server runs in.
 //
-// All four are declared `secret`, which in astro:env means "read where the
+// All of them are declared `secret`, which in astro:env means "read where the
 // code runs", not inlined. CLOUDINARY_CLOUD_NAME is not really secret (it is
 // in every image URL) but is needed in both places: prerendered pages read it
 // from the build's environment (a build argument) and SSR routes from
@@ -21,6 +21,7 @@ import {
   CLOUDINARY_API_SECRET,
   CLOUDINARY_CLOUD_NAME,
   RAWG_API_KEY,
+  RESUME_CACHE_DIR,
 } from "astro:env/server";
 
 const testEnv = typeof process !== "undefined" && process.env.VITEST ? process.env : undefined;
@@ -38,3 +39,4 @@ export const cloudName = () =>
 export const cloudinaryApiKey = () => read("CLOUDINARY_API_KEY", CLOUDINARY_API_KEY);
 export const cloudinaryApiSecret = () => read("CLOUDINARY_API_SECRET", CLOUDINARY_API_SECRET);
 export const rawgApiKey = () => read("RAWG_API_KEY", RAWG_API_KEY);
+export const resumeCacheDir = () => read("RESUME_CACHE_DIR", RESUME_CACHE_DIR);
