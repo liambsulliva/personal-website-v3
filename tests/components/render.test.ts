@@ -10,7 +10,7 @@ import Socials from "../../src/components/chrome/Socials.astro";
 import LobbyHero from "../../src/components/chrome/LobbyHero.astro";
 import Breadcrumb from "../../src/components/chrome/Breadcrumb.astro";
 import RootLayout from "../../src/layouts/RootLayout.astro";
-import ProgressiveImage from "../../src/components/islands/ProgressiveImage";
+import ProgressiveImage, { retryDelay, retrySrc } from "../../src/components/islands/ProgressiveImage";
 import FeaturedArticle from "../../src/components/cards/FeaturedArticle.astro";
 import BrandGlyph from "../../src/components/icons/BrandGlyph.astro";
 import TimelineRow from "../../src/components/cards/TimelineRow.astro";
@@ -438,6 +438,15 @@ describe("ProgressiveImage (photography islands)", () => {
     expect(html).toContain('alt="Featured photo 1"');
     expect(html).toMatch(/<img[^>]*class="[^"]*opacity-100/);
     expect(html).not.toMatch(/<img[^>]*class="[^"]*opacity-0/);
+  });
+
+  it("asks again for a failed placeholder at a new URL, backing off from 5 s", () => {
+    expect(retrySrc("/img/upload/w_480/v1/a.webp", 0)).toBe("/img/upload/w_480/v1/a.webp");
+    expect(retrySrc("/img/upload/w_480/v1/a.webp", 2)).toBe("/img/upload/w_480/v1/a.webp?retry=2");
+    expect(retrySrc("/a.webp?x=1", 1)).toBe("/a.webp?x=1&retry=1");
+    expect(retryDelay(0)).toBeGreaterThanOrEqual(5000);
+    expect(retryDelay(0)).toBeLessThan(7000);
+    expect(retryDelay(2)).toBeGreaterThanOrEqual(20000);
   });
 });
 
