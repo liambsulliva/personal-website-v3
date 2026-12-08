@@ -57,6 +57,8 @@ export default defineConfig({
     schema: {
       PHOTO_INDEX_FILE: envField.string({ context: "server", access: "secret", optional: true }),
       RAWG_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
+      // A writable volume for the last good resume PDF (src/lib/resumeStore.ts).
+      RESUME_CACHE_DIR: envField.string({ context: "server", access: "secret", optional: true }),
     },
   },
   // Legacy v2 URLs: src/lib/redirects.mjs.

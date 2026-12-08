@@ -1,0 +1,90 @@
+---
+/**
+ * Any link with data-resume-sheet opens the resume in a lightbox like the
+ * photography page's (islands/ResumeLightbox.tsx), loaded on the first click,
+ * so pages without it never download React or pdf.js. Open, the address is
+ * /resume without leaving the page: Back closes it, and loading /resume opens
+ * it over the lobby.
+ */
+---
+
+<script>
+  import { RESUME_PATH, RESUME_URL } from "../../lib/sections";
+
+  // The dev server's React refresh needs this set up first, which Astro only
+  // does on pages that hydrate a React island. Builds don't use it.
+  async function devPreamble() {
+    if (!import.meta.env.DEV) return;
+    const global = window as unknown as Record<string, unknown>;
+    if (global.__vite_plugin_react_preamble_installed__) return;
+    // A served path, not a module TypeScript can see.
+    const refresh = "/@react-refresh";
+    const runtime = await import(/* @vite-ignore */ refresh);
+    runtime.default.injectIntoGlobalHook(window);
+    global.$RefreshReg$ = () => {};
+    global.$RefreshSig$ = () => (type: unknown) => type;
+    global.__vite_plugin_react_preamble_installed__ = true;
+  }
+
+  let loaded: Promise<typeof import("../islands/ResumeLightbox")> | null = null;
+  const lightbox = () => (loaded ??= devPreamble().then(() => import("../islands/ResumeLightbox")));
+  const atResume = () => location.pathname.replace(/\/$/, "") === RESUME_PATH;
+  // Whether the entry before /resume is this page, so closing can go Back.
+  let cameFromPage = false;
+  const RESUME_TITLE = "Resume · Liam Sullivan";
+  // Albums on /photography set their own titles, so the page's is read
+  // when the resume opens, not once at load.
+  let pageTitle = "Liam Sullivan";
+  const showTitle = () => {
+    if (document.title !== RESUME_TITLE) pageTitle = document.title;
+    document.title = RESUME_TITLE;
+  };
+  const hideTitle = () => {
+    if (document.title === RESUME_TITLE) document.title = pageTitle;
+  };
+
+  // Closed with its button, Escape or a tap outside: leave /resume too.
+  const onClose = () => {
+    if (!atResume()) return;
+    if (cameFromPage) history.back();
+    else {
+      history.replaceState(null, "", "/");
+      hideTitle();
+    }
+    cameFromPage = false;
+  };
+
+  const open = () =>
+    lightbox()
+      .then(({ openResume }) => openResume(onClose))
+      // If the lightbox can't load, the FlowCV page is the next best thing.
+      .catch(() => location.assign(RESUME_URL));
+
+  document.addEventListener("click", (event) => {
+    const link = (event.target as Element).closest?.("a[data-resume-sheet]");
+    if (!link) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (!atResume()) {
+      history.pushState(null, "", RESUME_PATH);
+      cameFromPage = true;
+      showTitle();
+    }
+    void open();
+  });
+
+  addEventListener("popstate", () => {
+    if (atResume()) {
+      showTitle();
+      cameFromPage = true;
+      void open();
+    } else {
+      hideTitle();
+      cameFromPage = false;
+      // Other pages use history too (photo albums); only touch a loaded lightbox.
+      void loaded?.then(({ closeResume }) => closeResume());
+    }
+  });
+
+  if (atResume()) void open();
+</script>

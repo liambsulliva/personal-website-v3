@@ -109,8 +109,12 @@ export const SECTIONS: readonly Section[] = [
 export const sectionByKey = (key: SectionKey) =>
   SECTIONS.find((section) => section.key === key)!;
 
+export const RESUME_URL = "https://flowcv.com/resume/ida15ih5ad";
+// The resume opens in a lightbox over the lobby at this path.
+export const RESUME_PATH = "/resume";
+
 export const SOCIALS = [
-  { icon: "file-text", label: "Resume", href: "https://flowcv.com/resume/ida15ih5ad" },
+  { icon: "file-text", label: "Resume", href: RESUME_PATH, opensSheet: true },
   { icon: "github", label: "GitHub", href: "https://github.com/liambsulliva" },
   {
     icon: "linkedin",

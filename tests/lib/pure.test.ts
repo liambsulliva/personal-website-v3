@@ -177,13 +177,15 @@ describe("site chrome data", () => {
     ]);
   });
 
-  it("links socials and old versions to absolute https URLs", () => {
+  it("links Resume to /resume, other socials and old versions to https URLs", () => {
     expect(SOCIALS.map((social) => social.label)).toEqual([
       "Resume",
       "GitHub",
       "LinkedIn",
     ]);
-    for (const social of SOCIALS) expect(social.href).toMatch(/^https:\/\//);
+    const [resume, ...outbound] = SOCIALS;
+    expect(resume.href).toBe("/resume");
+    for (const social of outbound) expect(social.href).toMatch(/^https:\/\//);
     expect(VERSIONS[0].href).toBeNull();
     for (const version of VERSIONS.slice(1))
       expect(version.href).toMatch(/^https:\/\/v\d\.[^/]+$/);
