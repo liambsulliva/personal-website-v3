@@ -73,13 +73,22 @@ export const TAG_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
 
 export const emptyIndex = (): PhotoIndex => ({ indexVersion: INDEX_VERSION, photos: {}, folders: {}, albums: {} });
 
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * The index's shape, with every photo and folder an object. Their fields go
+ * unchecked: the `photos` service writes them, and a check that disagreed
+ * with it would take every photo down.
+ */
+function isIndex(value: unknown): value is Omit<PhotoIndex, "folders"> & Partial<Pick<PhotoIndex, "folders">> {
+  const isObjects = (part: unknown) => isObject(part) && Object.values(part).every(isObject);
+  return isObject(value) && value.indexVersion === INDEX_VERSION && isObjects(value.photos) && isObject(value.albums) && (value.folders == null || isObjects(value.folders));
+}
+
 export function parseIndex(text: string): PhotoIndex {
-  const index = JSON.parse(text) as Partial<PhotoIndex> | null;
-  if (index?.indexVersion !== INDEX_VERSION || typeof index.photos !== "object" || typeof index.albums !== "object") {
-    throw new Error("not a photo index this version understands");
-  }
-  index.folders ??= {};
-  return index as PhotoIndex;
+  const index: unknown = JSON.parse(text);
+  if (!isIndex(index)) throw new Error("not a photo index this version understands");
+  return { ...index, folders: index.folders ?? {} };
 }
 
 const isMissingFile = (error: unknown) => (error as NodeJS.ErrnoException).code === "ENOENT";

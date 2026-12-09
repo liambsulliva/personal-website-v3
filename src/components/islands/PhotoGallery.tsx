@@ -25,8 +25,9 @@ import {
   sourceFromHref,
   type GallerySource,
 } from "../../lib/photoShare";
-import { shuffled, toGalleryPhoto, type GalleryPhoto, type PhotoResource } from "../../lib/photos";
-import { albumDataUrl, topOf, type AlbumCard, type AlbumView } from "../../lib/albumData";
+import { isPhotoResource, shuffled, toGalleryPhoto, type GalleryPhoto, type PhotoResource } from "../../lib/photos";
+import { isArrayOf, isRecord } from "../../lib/jsonShape";
+import { albumDataUrl, isAlbumView, topOf, type AlbumCard, type AlbumView } from "../../lib/albumData";
 import { toSrcSet } from "../../lib/cloudinaryImage";
 import {
   CORRECT_MS,
@@ -148,20 +149,29 @@ type Source = GallerySource;
 type Request = Source | { kind: "restore" };
 type Page = { photos: GalleryPhoto[]; cursor: string | null; view: AlbumView | null };
 
+/** A photo list response's photos (none when it has none), or null for anything else. */
+function resourcesOf(data: unknown): PhotoResource[] | null {
+  const resources = isRecord(data) ? (data.resources ?? []) : null;
+  return isArrayOf(resources, isPhotoResource) ? resources : null;
+}
+
 /** Every photo for a chip ("" = All), to shuffle (api/cloudinary/pool). */
 async function fetchTagPool(tag: string): Promise<GalleryPhoto[]> {
   const response = await fetch(tag ? `/api/cloudinary/pool?tag=${encodeURIComponent(tag)}` : "/api/cloudinary/pool");
   if (!response.ok) throw new Error(`Tag pool responded with ${response.status}`);
-  const data: { resources?: PhotoResource[] } = await response.json();
-  return (data.resources ?? []).map(toGalleryPhoto);
+  const resources = resourcesOf(await response.json());
+  if (!resources) throw new Error("Tag pool sent something other than photos");
+  return resources.map(toGalleryPhoto);
 }
 
 /** An album: its own photos, all at once, in order, and its sub-albums (api/cloudinary/album). */
 async function fetchAlbumPage(path: string, signal?: AbortSignal): Promise<Page> {
   const response = await fetch(albumDataUrl(path), { signal });
   if (!response.ok) throw new Error(`Album responded with ${response.status}`);
-  const data: { album: AlbumView; resources?: PhotoResource[] } = await response.json();
-  return { photos: (data.resources ?? []).map(toGalleryPhoto), cursor: null, view: data.album };
+  const data: unknown = await response.json();
+  const resources = resourcesOf(data);
+  if (!resources || !isRecord(data) || !isAlbumView(data.album)) throw new Error("Album sent something other than an album");
+  return { photos: resources.map(toGalleryPhoto), cursor: null, view: data.album };
 }
 
 /** Scrolls `scroller` sideways, instantly, so `item` sits `inset` px in from

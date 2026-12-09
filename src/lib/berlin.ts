@@ -1,6 +1,7 @@
 // Berlin (study abroad) posts: server fetch, never a build-time loader or a
 // client useEffect. Mapped to ArticleCard fields.
 
+import { isArrayOf, isNumber, isRecord, isString } from "./jsonShape";
 import { cached } from "./originCache";
 
 const ENDPOINT =
@@ -47,15 +48,25 @@ const photon = (url: string, width = 720, height = 384) => {
   }
 };
 
+type WordPressPost = { ID: number; title: string; date: string; URL: string; featured_image?: string | null };
+const isWordPressPost = (value: unknown): value is WordPressPost =>
+  isRecord(value) &&
+  isNumber(value.ID) &&
+  isString(value.title) &&
+  isString(value.date) &&
+  isString(value.URL) &&
+  (value.featured_image == null || isString(value.featured_image));
+
 /** The feed, or null when WordPress is down (so the cache keeps the last good one). */
 async function fetchBerlinPosts(): Promise<BerlinPost[] | null> {
   try {
     const response = await fetch(ENDPOINT, { headers: { Accept: "application/json" } });
     if (!response.ok) return null;
-    const data: {
-      posts?: Array<{ ID: number; title: string; date: string; URL: string; featured_image?: string }>;
-    } = await response.json();
-    return (data.posts ?? []).map((post) => ({
+    const data: unknown = await response.json();
+    const posts = isRecord(data) ? (data.posts ?? []) : null;
+    // A feed that changed shape counts as down, so the cache keeps the last good one.
+    if (!isArrayOf(posts, isWordPressPost)) return null;
+    return posts.map((post) => ({
       id: post.ID,
       title: stripHtml(post.title),
       date: new Date(post.date),

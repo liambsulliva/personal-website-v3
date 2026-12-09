@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import bundled from "../data/cloudinary-manifest.json";
+import { isNumber, isRecord, isRecordOf } from "./jsonShape";
 import { IMAGE_BASE } from "./photoIndex";
 
 /**
@@ -25,14 +26,17 @@ export type CldOptions = {
   blur?: number;
 };
 
-type Sizes = Record<string, { width: number; height: number }>;
-const bundledSizes = bundled as Sizes;
+type Size = { width: number; height: number };
+type Sizes = Record<string, Size>;
+const isSize = (value: unknown): value is Size => isRecord(value) && isNumber(value.width) && isNumber(value.height);
+const bundledSizes: Sizes = bundled;
 const MANIFEST_FILE = fileURLToPath(new URL("../data/cloudinary-manifest.json", import.meta.url));
 
 function sizes(): Sizes {
   if (typeof process !== "undefined" && (process.env.CMS_CASES || process.env.VITEST)) {
     try {
-      return JSON.parse(readFileSync(MANIFEST_FILE, "utf8")) as Sizes;
+      const staged: unknown = JSON.parse(readFileSync(MANIFEST_FILE, "utf8"));
+      return isRecordOf(staged, isSize) ? staged : bundledSizes;
     } catch {
       return bundledSizes;
     }

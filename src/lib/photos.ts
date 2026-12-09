@@ -7,6 +7,7 @@ import {
   cloudinaryTransform,
   toSrcSet,
 } from "./cloudinaryImage";
+import { isNumber, isRecord, isString } from "./jsonShape";
 
 export type PhotoResource = {
   public_id: string;
@@ -14,6 +15,9 @@ export type PhotoResource = {
   width: number;
   height: number;
 };
+
+export const isPhotoResource = (value: unknown): value is PhotoResource =>
+  isRecord(value) && isString(value.public_id) && isString(value.secure_url) && isNumber(value.width) && isNumber(value.height);
 
 export type ImageSource = { src: string; width: number; height: number };
 

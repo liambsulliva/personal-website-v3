@@ -66,6 +66,13 @@ describe("getBerlinPosts", () => {
     expect(await getBerlinPosts()).toEqual([]);
   });
 
+  it("treats a feed that changed shape as down", async () => {
+    for (const body of [{ posts: "none" }, { posts: [{ ID: "7", title: "One", date: "2024-06-01", URL: "https://example.com/1" }] }, ["not", "a", "feed"]]) {
+      vi.stubGlobal("fetch", vi.fn(async () => Response.json(body)));
+      expect(await getBerlinPosts()).toEqual([]);
+    }
+  });
+
   it("keeps serving the last good feed while WordPress is down", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     try {
