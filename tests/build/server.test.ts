@@ -12,7 +12,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { emptyIndex, saveIndex } from "../../src/lib/photo-model/index.mjs";
+import { emptyIndex, saveIndex } from "../../src/lib/photo-model/index.ts";
 import { LEGACY_REDIRECTS } from "../../src/lib/redirects.mjs";
 import { BUILT, DIST, ENTRY, ROOT, redirectTargetExists, writeupPages } from "./site";
 

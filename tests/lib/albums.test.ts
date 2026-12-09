@@ -6,14 +6,14 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { loadRenderers } from "astro:container";
 import { getContainerRenderer as reactRenderer } from "@astrojs/react";
-import { emptyIndex, saveIndex } from "../../src/lib/photo-model/index.mjs";
+import { emptyIndex, saveIndex } from "../../src/lib/photo-model/index.ts";
 import { albumDetails, findAlbum, listAlbums, toAlbumCard, toAlbumView } from "../../src/lib/albums";
 
 let dir: string;
 beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), "site-albums-"));
   vi.stubEnv("PHOTO_INDEX_FILE", join(dir, "index.json"));
-  const index: any = emptyIndex();
+  const index = emptyIndex();
   const add = (folder: string, n: number) => {
     for (let i = 1; i <= n; i++) index.photos[`${folder.replace(/\W+/g, "")}${i}`] = { path: `${folder}/${i}.jpg`, kind: "photo", version: "abcdef123456", width: 3000, height: 2000, takenAt: null, createdAt: "2026-08-01T00:00:00Z", fileTags: ["music"] };
   };

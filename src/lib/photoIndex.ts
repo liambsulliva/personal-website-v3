@@ -1,21 +1,14 @@
 // Photos and site images, from the photo index and the image resizer. URLs
 // are same-origin /img ones; the transform strings are still Cloudinary's.
 // Server only: the index is read from disk.
-import { indexReader, isLive, tagsOf } from "./photo-model/index.mjs";
+import { indexReader, isLive, tagsOf } from "./photo-model/index.ts";
+import type { Photo, PhotoIndex } from "./photo-model/index.ts";
 import { photoIndexFile } from "./serverEnv";
 
 const SITE = "https://liambsullivan.com";
 
-type IndexedPhoto = {
-  kind: "photo" | "site";
-  path: string;
-  version: string;
-  width: number;
-  height: number;
-  createdAt: string;
-};
-export type PhotoIndex = { photos: Record<string, IndexedPhoto>; folders: Record<string, unknown> };
-export type IndexPhoto = IndexedPhoto & { id: string; tags: string[] };
+export type { PhotoIndex };
+export type IndexPhoto = Photo & { id: string; tags: string[] };
 
 const encodeId = (id: string) => id.split("/").map(encodeURIComponent).join("/");
 

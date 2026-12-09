@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { emptyIndex, saveIndex } from "../../src/lib/photo-model/index.mjs";
+import { emptyIndex, saveIndex } from "../../src/lib/photo-model/index.ts";
 import { toOgImage, toStackPhoto } from "../../src/lib/albums";
 import { deliveryUrl, IMAGE_BASE } from "../../src/lib/photoIndex";
 import { listPhotos, listPhotoTags, photosById, searchPhotos } from "../../src/lib/photoSearch";
