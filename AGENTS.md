@@ -9,7 +9,7 @@ liambsullivan.com. The global rules in `~/.dotagents/AGENTS.md` apply. This file
 
 # 2. Build + Test Commands
 
-- `npm run build` runs `astro check && astro build`. `npm run test:build` builds, then runs every test, including `tests/build`, which reads `dist/` and starts `server.ts` against it. Plain `npx vitest run` skips `tests/build` when there is no build.
+- `npm run build` runs `astro check`, `svelte-check` and `astro build`. `astro check` skips `.svelte` files, so `svelte-check` checks those. `npm run test:build` builds, then runs every test, including `tests/build`, which reads `dist/` and starts `server.ts` against it. Plain `npx vitest run` skips `tests/build` when there is no build.
 - Builds and the full suite go to the Mac with `mac-run`. `tests/components` and `tests/lib` are light enough to run where you are.
 - A local `npm run dev` shows photos only with `PHOTO_INDEX_FILE` set to a copy of the photo index, and `/img` URLs don't resolve locally. Use the `tail-serve` skill for a preview Liam can open.
 

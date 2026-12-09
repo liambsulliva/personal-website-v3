@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build",
+    "build": "astro check && svelte-check --no-tsconfig --fail-on-warnings && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "test": "vitest run",
@@ -47,6 +47,7 @@
     "prettier-plugin-astro": "^1.1.0",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "sharp": "^0.35.5",
+    "svelte-check": "^4.7.9",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12",
     "yaml": "^2.9.1"

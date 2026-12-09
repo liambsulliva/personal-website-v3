@@ -120,7 +120,7 @@ Run these from the project root. The project targets Node 24.x.
 | ------------------------- | -------------------------------------------------------------------------------- |
 | `npm install`             | Installs dependencies                                                            |
 | `npm run dev`             | Starts the development server                                                    |
-| `npm run build`           | Runs `astro check`, then `astro build`. A type error fails the build.            |
+| `npm run build`           | Runs `astro check` and `svelte-check`, then `astro build`. A type error fails the build. |
 | `npm run preview`         | Serves the last build locally                                                    |
 | `npm test`                | Runs the Vitest suite once. The build checks skip when there is no build.        |
 | `npm run test:watch`      | Runs the suite in watch mode                                                     |
