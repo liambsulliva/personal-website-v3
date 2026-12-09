@@ -11,19 +11,26 @@
 <script>
   import { RESUME_PATH, RESUME_URL } from "../../lib/sections";
 
+  declare global {
+    interface Window {
+      __vite_plugin_react_preamble_installed__?: boolean;
+      $RefreshReg$?: () => void;
+      $RefreshSig$?: () => (type: unknown) => unknown;
+    }
+  }
+
   // The dev server's React refresh needs this set up first, which Astro only
   // does on pages that hydrate a React island. Builds don't use it.
   async function devPreamble() {
     if (!import.meta.env.DEV) return;
-    const global = window as unknown as Record<string, unknown>;
-    if (global.__vite_plugin_react_preamble_installed__) return;
+    if (window.__vite_plugin_react_preamble_installed__) return;
     // A served path, not a module TypeScript can see.
     const refresh = "/@react-refresh";
     const runtime = await import(/* @vite-ignore */ refresh);
     runtime.default.injectIntoGlobalHook(window);
-    global.$RefreshReg$ = () => {};
-    global.$RefreshSig$ = () => (type: unknown) => type;
-    global.__vite_plugin_react_preamble_installed__ = true;
+    window.$RefreshReg$ = () => {};
+    window.$RefreshSig$ = () => (type: unknown) => type;
+    window.__vite_plugin_react_preamble_installed__ = true;
   }
 
   let loaded: Promise<typeof import("../islands/ResumeLightbox")> | null = null;

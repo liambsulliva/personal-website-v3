@@ -30,7 +30,14 @@ type CollectionConfig = { schema: z.ZodType };
 
 let config: Record<string, CollectionConfig> | null = null;
 async function collections() {
-  config ??= (await import("../../src/content.config")).collections as unknown as Record<string, CollectionConfig>;
+  if (!config) {
+    const loaded: Record<string, { schema?: unknown }> = (await import("../../src/content.config")).collections;
+    config = {};
+    for (const [name, { schema }] of Object.entries(loaded)) {
+      if (!(schema instanceof z.ZodType)) throw new Error(`${name} has no Zod schema`);
+      config[name] = { schema };
+    }
+  }
   return config;
 }
 

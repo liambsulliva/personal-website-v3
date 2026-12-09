@@ -26,10 +26,10 @@ const actionAttrs =
     : action === "motion"
       ? { "data-motion-toggle": "" }
       : {};
-const Tag: any = href ? "a" : "button";
+const Tag = href ? "a" : "button";
 const linkAttrs = href
   ? { href, ...(external ? { target: "_blank", rel: "noopener noreferrer" } : {}) }
-  : { type: "button" };
+  : { type: "button" as const };
 ---
 
 <div class:list={["icon-button relative flex shrink-0 flex-col items-center gap-[6px]", className]}>

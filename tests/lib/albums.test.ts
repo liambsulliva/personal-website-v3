@@ -8,6 +8,8 @@ import { loadRenderers } from "astro:container";
 import { getContainerRenderer as reactRenderer } from "@astrojs/react";
 import { emptyIndex, saveIndex } from "../../src/lib/photo-model/index.ts";
 import { albumDetails, findAlbum, listAlbums, toAlbumCard, toAlbumView } from "../../src/lib/albums";
+import type { AlbumView } from "../../src/lib/albumData";
+import type { PhotoResource } from "../../src/lib/photos";
 
 let dir: string;
 beforeAll(async () => {
@@ -75,12 +77,13 @@ describe("the album route", () => {
   const get = async (slug: string) => {
     const { GET } = await import("../../src/pages/api/cloudinary/album");
     const res = (await GET({ request: new Request(`https://x/api?slug=${encodeURIComponent(slug)}`) } as never)) as Response;
-    return { status: res.status, body: await res.json() };
+    const body: { resources: PhotoResource[]; album: AlbumView } = await res.json();
+    return { status: res.status, body };
   };
   it("answers with the album's own photos in order, and its sub-albums", async () => {
     const { status, body } = await get("2026-otakon-2026");
-    expect([status, body.resources.map((photo: any) => photo.public_id), body.album.tiles.length]).toEqual([200, ["Otakon20261"], 1]);
-    expect((await get("2026-bash-0411")).body.resources.map((photo: any) => photo.public_id)).toEqual(["Bash4113", "Bash4111", "Bash4112", "Bash4114", "Bash4115"]);
+    expect([status, body.resources.map((photo) => photo.public_id), body.album.tiles.length]).toEqual([200, ["Otakon20261"], 1]);
+    expect((await get("2026-bash-0411")).body.resources.map((photo) => photo.public_id)).toEqual(["Bash4113", "Bash4111", "Bash4112", "Bash4114", "Bash4115"]);
     expect((await get("2026-day-1-0731")).body.album.path).toBe("2026-otakon-2026/day-1");
     for (const slug of ["", "nope", "2026-hidden", "2026-otakon-2026/small"]) expect((await get(slug)).status).toBe(404);
   });
