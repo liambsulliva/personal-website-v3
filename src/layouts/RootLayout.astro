@@ -33,7 +33,7 @@ const ogImage = ogImageOverride ?? new URL("/banner.jpg", origin);
 // Favicons follow the browser's color scheme (its tab strip), not the site theme.
 const FAVICON_SCHEMES = ["light", "dark"] as const;
 const FAVICON_SIZES = [16, 32, 64, 128, 256, 512];
-// global.css declares every face too, but integrations/criticalCss.mjs
+// global.css declares every face too, but integrations/criticalCss.ts
 // defers it at print priority, so first paint would use fallback metrics and
 // reflow when it lands. These are declared up front; the three Geist weights
 // every page sets above the fold are also preloaded.

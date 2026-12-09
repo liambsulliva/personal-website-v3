@@ -1,5 +1,5 @@
 // The Node build's routing, tested against the real server: server.ts over
-// the built dist/, started on a free port with tests/build/upstream-stub.mjs
+// the built dist/, started on a free port with tests/build/upstream-stub.ts
 // preloaded in place of WordPress, and a small photo index. Runs after
 // `npm run test:build`; skipped otherwise.
 //
@@ -84,7 +84,7 @@ beforeAll(async () => {
   scratch = mkdtempSync(join(tmpdir(), "site-server-"));
   port = await freePort();
   await saveIndex(join(scratch, "index.json"), photoIndex());
-  server = spawn(process.execPath, ["--import", join(ROOT, "tests/build/upstream-stub.mjs"), ENTRY], {
+  server = spawn(process.execPath, ["--import", join(ROOT, "tests/build/upstream-stub.ts"), ENTRY], {
     cwd: ROOT,
     env: {
       PATH: process.env.PATH,
@@ -298,7 +298,7 @@ describe.skipIf(!RUN)("Node server (server.ts over dist/)", () => {
 
   it("exits with code 0 on SIGTERM even with an idle keep-alive connection", async () => {
     const exitPort = await freePort();
-    const child = spawn(process.execPath, ["--import", join(ROOT, "tests/build/upstream-stub.mjs"), ENTRY], {
+    const child = spawn(process.execPath, ["--import", join(ROOT, "tests/build/upstream-stub.ts"), ENTRY], {
       cwd: ROOT,
       env: {
         PATH: process.env.PATH,

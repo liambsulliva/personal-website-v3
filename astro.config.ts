@@ -6,7 +6,7 @@ import { unified } from "@astrojs/markdown-remark";
 import node from "@astrojs/node";
 import tailwindcss from "@tailwindcss/vite";
 import rehypeExternalLinks from "rehype-external-links";
-import criticalCss from "./integrations/criticalCss.mjs";
+import criticalCss from "./integrations/criticalCss.ts";
 import { astroRedirects } from "./src/lib/redirects.ts";
 
 // Hosts the server may take its URL from. Without a match Astro ignores the

@@ -11,7 +11,7 @@
 // request without it (a local health check) is neither redirected nor given HSTS.
 //
 // Env: PORT (4321), HOST (0.0.0.0), SITE_SHA (the commit being served), and
-// the secrets astro.config.mjs declares.
+// the secrets astro.config.ts declares.
 //
 // Node runs this file as it is, so it uses only syntax Node can strip.
 import { createServer } from "node:http";

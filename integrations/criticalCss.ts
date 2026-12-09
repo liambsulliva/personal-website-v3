@@ -10,6 +10,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import Beasties from "beasties";
+import type { AstroIntegration } from "astro";
 
 /** Pre-paint state: html.dark/.js/.typing, [data-theme], [data-reduced-motion],
  *  plus what scripts set on load, before the sheet can arrive: the typer's
@@ -17,7 +18,7 @@ import Beasties from "beasties";
 export const PRE_PAINT_STATE =
   /\.(dark|js|typing)\b|\[(data-theme|data-reduced-motion|data-shown|aria-current)\b/;
 
-async function* htmlFiles(dir) {
+async function* htmlFiles(dir: string): AsyncGenerator<string> {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) yield* htmlFiles(path);
@@ -25,7 +26,7 @@ async function* htmlFiles(dir) {
   }
 }
 
-export default function criticalCss() {
+export default function criticalCss(): AstroIntegration {
   return {
     name: "critical-css",
     hooks: {

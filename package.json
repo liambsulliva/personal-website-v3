@@ -14,7 +14,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:build": "npm run build && vitest run",
-    "resume:snapshot": "node scripts/resume-snapshot.mjs"
+    "resume:snapshot": "node scripts/resume-snapshot.ts"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

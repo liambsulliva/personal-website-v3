@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { getBerlinPosts } from "../../src/lib/berlin";
 import { clearOriginCache } from "../../src/lib/originCache";
 import { publicTags } from "../../src/lib/photoSearch";
-import { PRE_PAINT_STATE } from "../../integrations/criticalCss.mjs";
+import { PRE_PAINT_STATE } from "../../integrations/criticalCss.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();

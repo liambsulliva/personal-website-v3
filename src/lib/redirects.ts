@@ -1,5 +1,5 @@
 // Legacy v2 URLs that old links and search results still carry, each sent to
-// its v3 page with a 301. One list: astro.config.mjs turns it into Astro
+// its v3 page with a 301. One list: astro.config.ts turns it into Astro
 // `redirects` (what `astro dev` uses), and server.ts answers it itself
 // in production, before Astro sees the request.
 

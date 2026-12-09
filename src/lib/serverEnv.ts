@@ -1,4 +1,4 @@
-// Server configuration, declared in astro.config.mjs `env.schema`.
+// Server configuration, declared in astro.config.ts `env.schema`.
 //
 // Why not `import.meta.env`: in a build, Astro compiles `import.meta.env.X`
 // to a literal when X comes from a .env file (the secret ends up in dist/),
