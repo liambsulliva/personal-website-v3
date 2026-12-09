@@ -68,7 +68,7 @@ describe("photos from the index", () => {
 
   it("builds versioned URLs at the resizer's widths", () => {
     const [resource] = listPhotos().resources;
-    const gallery = toGalleryPhoto(resource);
+    const gallery = toGalleryPhoto(resource!);
     const urls = [gallery.src, ...gallery.lightboxSrcSet.map(({ src }) => src), ...gallery.previewSrcSet.split(", ").map((part) => part.split(" ")[0]), toStackPhoto("new.v._1").src];
     for (const url of urls) expect(url, url).toContain(`/v${version}/new.v._1.`);
     expect(gallery.lightboxSrcSet.map(({ width }) => width)).toEqual([480, 640, 800, 960, 1200, 1280, 1920, 2560, 3840]);

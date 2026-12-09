@@ -71,7 +71,7 @@ function photoIndex() {
   for (let i = 0; i < 25; i++) {
     const id = `stub-${String(i).padStart(2, "0")}`;
     const folder = i < 5 ? "Otakon 2026 7-31" : i < 10 ? "Otakon 2026 7-31/Day 1" : "_unsorted";
-    index.photos[id] = { path: `${folder}/${id}.jpg`, kind: "photo", version: "abcdef123456", width: 3000, height: 2000, takenAt: null, fileTags: [tags[i % tags.length]], createdAt: "2026-08-01T00:00:00Z" };
+    index.photos[id] = { path: `${folder}/${id}.jpg`, kind: "photo", version: "abcdef123456", width: 3000, height: 2000, takenAt: null, fileTags: [tags[i % tags.length]!], createdAt: "2026-08-01T00:00:00Z" };
   }
   index.folders = { "Otakon 2026 7-31": { link: "2026-otakon-2026", order: ["stub-04.jpg"] }, "Otakon 2026 7-31/Day 1": { link: "day-1", was: ["2026-day-1"] } };
   return index;
@@ -252,7 +252,7 @@ describe.skipIf(!RUN)("Node server (server.mjs over dist/)", () => {
     });
 
     it("renders albums, sub-albums and tags at their addresses, with or without a slash", async () => {
-      for (const [path, name] of [["/photography/2026-otakon-2026", "Otakon 2026"], ["/photography/2026-otakon-2026/day-1/", "Day 1"]]) {
+      for (const [path, name] of [["/photography/2026-otakon-2026", "Otakon 2026"], ["/photography/2026-otakon-2026/day-1/", "Day 1"]] as const) {
         const res = await get(path, viaProxy);
         expect([path, res.status, title(res.body), res.headers["cache-control"]]).toEqual([path, 200, `${name} - Liam Sullivan`, FRESH]);
         expect(res.body).toContain(`property="og:url" content="https://liambsullivan.com${path.replace(/\/$/, "")}"`);
@@ -261,7 +261,7 @@ describe.skipIf(!RUN)("Node server (server.mjs over dist/)", () => {
     });
 
     it("redirects old album links, and opens the full gallery for a link to nothing", async () => {
-      for (const [path, to] of [["/photography?album=2026-otakon-2026", "/photography/2026-otakon-2026"], ["/photography/?album=2026-otakon-2026&ref=x", "/photography/2026-otakon-2026?ref=x"], ["/photography/2026-day-1", "/photography/2026-otakon-2026/day-1"]]) {
+      for (const [path, to] of [["/photography?album=2026-otakon-2026", "/photography/2026-otakon-2026"], ["/photography/?album=2026-otakon-2026&ref=x", "/photography/2026-otakon-2026?ref=x"], ["/photography/2026-day-1", "/photography/2026-otakon-2026/day-1"]] as const) {
         const res = await get(path, viaProxy);
         expect([path, res.status, res.headers.location, res.headers["cache-control"]]).toEqual([path, 301, to, FRESH]);
       }
@@ -285,7 +285,7 @@ describe.skipIf(!RUN)("Node server (server.mjs over dist/)", () => {
 
     it("shows a change to the index without a restart", async () => {
       const index = photoIndex();
-      index.folders["Otakon 2026 7-31"].date = "2020-01-02";
+      index.folders["Otakon 2026 7-31"]!.date = "2020-01-02";
       await saveIndex(join(scratch, "index.json"), index);
       await new Promise((resolve) => setTimeout(resolve, 1100)); // the index is looked at once a second
       expect((await get("/photography", viaProxy)).body).toContain("Jan 2020 · 10 photos");

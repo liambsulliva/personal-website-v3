@@ -365,7 +365,7 @@ export default function PhotoGallery({
     if (!sentinel || loading || error || transitioning || cursor === null) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) loadPage(source, cursor);
+        if (entry?.isIntersecting) loadPage(source, cursor);
       },
       { rootMargin: "800px 0px" },
     );
@@ -548,7 +548,7 @@ export default function PhotoGallery({
       const card = stackCardFor(cards, photoIndex);
       const from: Card = card ? cardOf(card) : { ...box, angle: 0 };
       const to: Card = inViewport(box) ? { ...box, angle: 0 } : { ...exitToward(box, from), angle: 0 };
-      const flyer = createCardFlyer(page.photos[photoIndex].src, to);
+      const flyer = createCardFlyer(page.photos[photoIndex]?.src ?? "", to);
       const flight: CardFlight = { index: photoIndex, tile: inViewport(box) ? tile : null, flyer, animations: flyCard(flyer, from, to), landed: false };
       if (!flight.tile) tile.style.opacity = "";
       cardsRef.current.push(flight);
@@ -923,6 +923,7 @@ export default function PhotoGallery({
       return;
     }
     const photo = photos[photoIndex];
+    if (!photo) return;
     const flight: Flight = { phase: "press", tile, flyer: null, animations: [] };
     flightRef.current = flight;
 

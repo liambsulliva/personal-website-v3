@@ -138,6 +138,7 @@ const { from, to, time, distance } = Astro.props;
 
   for (const journey of document.querySelectorAll<HTMLElement>("[data-journey]")) {
     const [fromWord, toWord] = journey.querySelectorAll<HTMLElement>(".journey__place");
+    if (!fromWord || !toWord) continue;
     const overlay = journey.querySelector<HTMLElement>(".journey__overlay")!;
     const mask = journey.querySelector<SVGMaskElement>("[data-journey-mask]")!;
     const reveal = journey.querySelector<SVGPathElement>("[data-journey-reveal]")!;
@@ -161,6 +162,8 @@ const { from, to, time, distance } = Astro.props;
       const a = fromWord.getClientRects()[0];
       const toRects = toWord.getClientRects();
       const b = toRects[toRects.length - 1];
+      // A hidden word has no boxes.
+      if (!a || !b) return;
       const x1 = a.left + a.width / 2 - origin.left;
       const x2 = b.left + b.width / 2 - origin.left;
       let d: string;

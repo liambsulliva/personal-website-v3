@@ -28,7 +28,7 @@ export function fitBreadcrumb() {
   }
   if (!hidden.length) return void (more.hidden = true);
   const a = link(more);
-  a.href = link(hidden[0]).href;
+  a.href = link(hidden[0]!).href;
   a.setAttribute("aria-label", hidden.map((item) => link(item).textContent?.trim()).join(" / "));
   // Only the current page is behind it: it's that page's crumb.
   const current = hidden.length === 1;
@@ -50,11 +50,11 @@ export function showBreadcrumb(crumbs: readonly Crumb[]) {
   const shown = items();
   const list = shown[0]?.parentElement;
   if (!list) return;
-  if (shown.length === crumbs.length && crumbs.every(({ label, href }, i) => link(shown[i]).textContent?.trim() === label && link(shown[i]).getAttribute("href") === href)) return fitBreadcrumb();
+  if (shown.length === crumbs.length && crumbs.every(({ label, href }, i) => link(shown[i]!).textContent?.trim() === label && link(shown[i]!).getAttribute("href") === href)) return fitBreadcrumb();
   const next = crumbs.map(({ label, href }, i) => {
     const current = i === crumbs.length - 1;
     // Copied, so it keeps the attribute Breadcrumb's scoped styles match on.
-    const item = shown[0].cloneNode(true) as HTMLElement;
+    const item = shown[0]!.cloneNode(true) as HTMLElement;
     item.hidden = false;
     const a = link(item);
     a.textContent = label;

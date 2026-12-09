@@ -83,7 +83,7 @@ export function cldSrcSet(id: string, options: CldOptions = {}, widths = DEFAULT
   const max = sizes()[id]?.width;
   const usable = max ? widths.filter((w) => w <= max) : widths;
   const list = usable.length ? usable : [max ?? widths[0]];
-  if (max && options.crop !== "fill" && !list.includes(max) && max < widths[widths.length - 1]) {
+  if (max && options.crop !== "fill" && !list.includes(max) && max < widths[widths.length - 1]!) {
     list.push(max);
   }
   return list.map((w) => `${cldUrl(id, { ...options, width: w })} ${w}w`).join(", ");
@@ -98,7 +98,7 @@ export function albumPhotos(items: { id: string; alt: string }[], widths = [480,
   return items.map(({ id, alt }) => {
     const size = sizes()[id] ?? { width: 1600, height: 900 };
     const usable = widths.filter((w) => w < size.width);
-    const list = [...usable, Math.min(size.width, widths[widths.length - 1])];
+    const list = [...usable, Math.min(size.width, widths[widths.length - 1]!)];
     return {
       src: cldUrl(id, { width: list[0] }),
       width: size.width,

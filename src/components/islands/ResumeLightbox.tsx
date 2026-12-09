@@ -61,7 +61,7 @@ function readZoom(wrapper: HTMLElement | null) {
     /scale\(([-\d.e]+)\)\s*translateX\(([-\d.e]+)px\)\s*translateY\(([-\d.e]+)px\)/,
   );
   if (!match) return { zoom: 1, x: 0, y: 0 };
-  return { zoom: +match[1], x: +match[2], y: +match[3] };
+  return { zoom: +match[1]!, x: +match[2]!, y: +match[3]! };
 }
 
 /**

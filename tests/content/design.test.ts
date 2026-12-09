@@ -62,7 +62,7 @@ describe("eyebrow copy in write-ups", () => {
   });
 
   it("writes eyebrows and callout labels in mixed case, not all caps", () => {
-    expect(labels.filter((entry) => ALL_CAPS.test(entry.split(": ")[1]))).toEqual([]);
+    expect(labels.filter((entry) => ALL_CAPS.test(entry.split(": ")[1]!))).toEqual([]);
   });
 });
 

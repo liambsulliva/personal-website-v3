@@ -54,7 +54,7 @@ describe("albums on the page", () => {
     const card = toAlbumCard(findAlbum("2026-bash-0411")!);
     // One 2× center crop per card, no srcset; the photo ids stay on the server.
     expect(card.previews.map(({ key }) => key)).toEqual(["Bash4113", "Bash4111", "Bash4112"]);
-    expect(card.previews[0].src).toBe("/img/upload/c_fill,w_352,h_440,f_auto,q_auto/vabcdef123456/Bash4113.webp");
+    expect(card.previews[0]!.src).toBe("/img/upload/c_fill,w_352,h_440,f_auto,q_auto/vabcdef123456/Bash4113.webp");
     expect(Object.keys(card).sort()).toEqual(["details", "path", "previews", "title"]);
   });
 

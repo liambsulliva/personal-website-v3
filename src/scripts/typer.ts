@@ -98,7 +98,7 @@ async function run(hero: HTMLElement): Promise<void> {
   }
 
   caret.hidden = false;
-  placeCaret(steps[0].el, true);
+  placeCaret(steps[0]!.el, true);
   await sleep(450);
 
   for (const step of steps) {

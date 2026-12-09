@@ -34,7 +34,7 @@ describe("site imagery", () => {
       /(?:["'`]|:\s+)(site\/[A-Za-z0-9_./-]+)/g,
     )) {
       // Template prefixes like `site/projects/${slug}` end in a slash.
-      if (!id.endsWith("/")) referenced.set(id, relative(ROOT, path));
+      if (!id!.endsWith("/")) referenced.set(id!, relative(ROOT, path));
     }
   }
 
@@ -88,7 +88,7 @@ describe("local links in content", () => {
     ];
     for (const pattern of patterns) {
       for (const [, href] of text.matchAll(pattern))
-        links.push({ href, file: relative(ROOT, path) });
+        links.push({ href: href!, file: relative(ROOT, path) });
     }
   }
 

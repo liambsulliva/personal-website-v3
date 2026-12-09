@@ -26,4 +26,4 @@ export type AlbumView = { path: string; title: string; crumbs: Crumb[]; tiles: A
 export const albumDataUrl = (path: string): string => `/api/cloudinary/album?slug=${encodeURIComponent(path)}`;
 
 /** The top-level album a link is in. */
-export const topOf = (path: string): string => path.split("/", 1)[0];
+export const topOf = (path: string): string => path.split("/", 1)[0]!;

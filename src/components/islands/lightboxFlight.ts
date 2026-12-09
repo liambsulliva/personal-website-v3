@@ -106,8 +106,8 @@ function springFor(from: Box, to: Box) {
       grow.every((size, i) => {
         const width = lerp(from.width, to.width, size);
         const height = lerp(from.height, to.height, size);
-        const centerX = lerp(from.left + from.width / 2, to.left + to.width / 2, GLIDE[i]);
-        const centerY = lerp(from.top + from.height / 2, to.top + to.height / 2, GLIDE[i]);
+        const centerX = lerp(from.left + from.width / 2, to.left + to.width / 2, GLIDE[i]!);
+        const centerY = lerp(from.top + from.height / 2, to.top + to.height / 2, GLIDE[i]!);
         return offscreen({ left: centerX - width / 2, top: centerY - height / 2, width, height }) <= allowed;
       }),
     ) ?? GLIDE

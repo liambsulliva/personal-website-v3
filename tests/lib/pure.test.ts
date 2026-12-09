@@ -104,7 +104,7 @@ describe("site imagery URLs", () => {
     // The manifest records the portrait at 3024px wide.
     const widths = cldSrcSet("site/me/portrait")
       .split(", ")
-      .map((candidate) => Number(candidate.split(" ")[1].replace("w", "")));
+      .map((candidate) => Number(candidate.split(" ")[1]!.replace("w", "")));
     expect(Math.max(...widths)).toBeLessThanOrEqual(3024);
   });
 });

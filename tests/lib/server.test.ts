@@ -49,8 +49,8 @@ describe("getBerlinPosts", () => {
       title: "Week one & Berlin",
       href: "https://example.com/week-one",
     });
-    expect(post.image).toContain("resize=720%2C384");
-    expect(post.image).not.toContain("fit=");
+    expect(post!.image).toContain("resize=720%2C384");
+    expect(post!.image).not.toContain("fit=");
   });
 
   it("degrades to an empty section when WordPress is down", async () => {

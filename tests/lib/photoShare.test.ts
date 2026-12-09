@@ -7,7 +7,7 @@ const CURRENT: Record<string, string> = {
   "2026-otakon/day-1": "2026-otakon/day-1",
   "old/day-1": "2026-otakon/day-1", // it moved
 };
-const read = (path: string, query = "") => sourceFromUrl(path, new URLSearchParams(query), { current: (link) => (Object.hasOwn(CURRENT, link) ? CURRENT[link] : null), tags: ["music", "street art"] });
+const read = (path: string, query = "") => sourceFromUrl(path, new URLSearchParams(query), { current: (link) => (Object.hasOwn(CURRENT, link) ? CURRENT[link]! : null), tags: ["music", "street art"] });
 const album = (path: string): GallerySource => ({ kind: "album", path });
 const ok = (source: GallerySource) => ({ source, missing: null, redirect: null });
 

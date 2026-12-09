@@ -25,8 +25,8 @@ const center = (box: Box) => ({ x: box.left + box.width / 2, y: box.top + box.he
 
 /** Degrees of a computed `transform` matrix's rotation. */
 function matrixAngle(transform: string) {
-  const values = transform.match(/matrix\(([^)]+)\)/)?.[1].split(",").map(Number);
-  return values ? (Math.atan2(values[1], values[0]) * 180) / Math.PI : 0;
+  const values = transform.match(/matrix\(([^)]+)\)/)?.[1]!.split(",").map(Number);
+  return values ? (Math.atan2(values[1]!, values[0]!) * 180) / Math.PI : 0;
 }
 
 /** A stack card's untransformed footprint centered where it's drawn, and its
