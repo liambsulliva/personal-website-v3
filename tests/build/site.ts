@@ -2,10 +2,10 @@
 // are, and the published write-ups (derived from the content, so editing or
 // adding entries never changes a test).
 //
-// The static files are in dist/client, the server in dist/server (server.mjs).
+// The static files are in dist/client, the server in dist/server (server.ts).
 //
 // SITE_DIST=<dir> points the checks at another build's dist/, and
-// SITE_ENTRY=<file> starts that file instead of server.mjs. Both exist to
+// SITE_ENTRY=<file> starts that file instead of server.ts. Both exist to
 // show a regression test failing against a build without its fix.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -13,7 +13,7 @@ import { join, resolve } from "node:path";
 export const ROOT = join(import.meta.dirname, "../..");
 
 export const DIST = resolve(ROOT, process.env.SITE_DIST ?? "dist");
-export const ENTRY = resolve(ROOT, process.env.SITE_ENTRY ?? "server.mjs");
+export const ENTRY = resolve(ROOT, process.env.SITE_ENTRY ?? "server.ts");
 
 /** The prerendered files. */
 export const STATIC = join(DIST, "client");

@@ -7,7 +7,7 @@ import node from "@astrojs/node";
 import tailwindcss from "@tailwindcss/vite";
 import rehypeExternalLinks from "rehype-external-links";
 import criticalCss from "./integrations/criticalCss.mjs";
-import { astroRedirects } from "./src/lib/redirects.mjs";
+import { astroRedirects } from "./src/lib/redirects.ts";
 
 // Hosts the server may take its URL from. Without a match Astro ignores the
 // Host and X-Forwarded-Host headers and the request URL becomes
@@ -34,7 +34,7 @@ export default defineConfig({
       wrap: false,
     },
   },
-  // Standalone, not middleware: its handler serves dist/client before the app. server.mjs imports that handler
+  // Standalone, not middleware: its handler serves dist/client before the app. server.ts imports that handler
   // with autostart off and wraps it.
   adapter: node({ mode: "standalone" }),
   security: {
@@ -48,7 +48,7 @@ export default defineConfig({
       RESUME_CACHE_DIR: envField.string({ context: "server", access: "secret", optional: true }),
     },
   },
-  // Legacy v2 URLs: src/lib/redirects.mjs.
+  // Legacy v2 URLs: src/lib/redirects.ts.
   redirects: astroRedirects(),
   vite: {
     plugins: [tailwindcss()],

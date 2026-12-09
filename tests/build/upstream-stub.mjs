@@ -1,5 +1,5 @@
 // Preloaded into the built server by tests/build/server.test.ts
-// (`node --import ./tests/build/upstream-stub.mjs server.mjs`): answers the
+// (`node --import ./tests/build/upstream-stub.mjs server.ts`): answers the
 // WordPress calls the SSR routes make, and appends one JSON line per call to
 // $UPSTREAM_LOG. Any other outbound request is refused, so the run never
 // touches the network.

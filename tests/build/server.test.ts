@@ -1,4 +1,4 @@
-// The Node build's routing, tested against the real server: server.mjs over
+// The Node build's routing, tested against the real server: server.ts over
 // the built dist/, started on a free port with tests/build/upstream-stub.mjs
 // preloaded in place of WordPress, and a small photo index. Runs after
 // `npm run test:build`; skipped otherwise.
@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { emptyIndex, saveIndex } from "../../src/lib/photo-model/index.ts";
-import { LEGACY_REDIRECTS } from "../../src/lib/redirects.mjs";
+import { LEGACY_REDIRECTS } from "../../src/lib/redirects.ts";
 import { BUILT, DIST, ENTRY, ROOT, redirectTargetExists, writeupPages } from "./site";
 
 const RUN = BUILT;
@@ -102,7 +102,7 @@ beforeAll(async () => {
   for (;;) {
     if (server.exitCode !== null) throw new Error(`server exited (${server.exitCode}):\n${output}`);
     try {
-      // /healthz is server.mjs's; a build without it still has a 404 page.
+      // /healthz is server.ts's; a build without it still has a 404 page.
       if ((await get("/healthz")).status > 0) break;
     } catch {}
     if (Date.now() > deadline) throw new Error(`server did not start:\n${output}`);
@@ -115,7 +115,7 @@ afterAll(() => {
   if (scratch) rmSync(scratch, { recursive: true, force: true });
 });
 
-describe.skipIf(!RUN)("Node server (server.mjs over dist/)", () => {
+describe.skipIf(!RUN)("Node server (server.ts over dist/)", () => {
   it("answers the health check with the commit it serves", async () => {
     const res = await get("/healthz");
     expect(res.status).toBe(200);

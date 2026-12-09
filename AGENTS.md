@@ -9,7 +9,7 @@ liambsullivan.com. The global rules in `~/.dotagents/AGENTS.md` apply. This file
 
 # 2. Build + Test Commands
 
-- `npm run build` runs `astro check && astro build`. `npm run test:build` builds, then runs every test, including `tests/build`, which reads `dist/` and starts `server.mjs` against it. Plain `npx vitest run` skips `tests/build` when there is no build.
+- `npm run build` runs `astro check && astro build`. `npm run test:build` builds, then runs every test, including `tests/build`, which reads `dist/` and starts `server.ts` against it. Plain `npx vitest run` skips `tests/build` when there is no build.
 - Builds and the full suite go to the Mac with `mac-run`. `tests/components` and `tests/lib` are light enough to run where you are.
 - A local `npm run dev` shows photos only with `PHOTO_INDEX_FILE` set to a copy of the photo index, and `/img` URLs don't resolve locally. Use the `tail-serve` skill for a preview Liam can open.
 
@@ -20,7 +20,7 @@ liambsullivan.com. The global rules in `~/.dotagents/AGENTS.md` apply. This file
 
 # 4. Architecture
 
-- `server.mjs` wraps Astro's handler. It answers `/healthz` with `{ok, sha}`, sends `www` and `http://` to `https://liambsullivan.com` with HSTS, and serves the legacy v2 redirects (`src/lib/redirects.mjs`). It trusts `X-Forwarded-Proto` from the proxy in front of it.
+- `server.ts` wraps Astro's handler. Node runs it without a build step, so it and what it imports use only TypeScript that Node can strip. It answers `/healthz` with `{ok, sha}`, sends `www` and `http://` to `https://liambsullivan.com` with HSTS, and serves the legacy v2 redirects (`src/lib/redirects.ts`). It trusts `X-Forwarded-Proto` from the proxy in front of it.
 - Photos and site images are same-origin `/img` URLs in Cloudinary's transform format (`/img/upload/<transform>/v<version>/<id>.<ext>`). The image service can answer `503 Busy` under load, so client code must handle a failed image (`ProgressiveImage` retries).
 - The site reads a photo index from disk (`PHOTO_INDEX_FILE`). `src/lib/photo-model` (`albums.mjs`, `index.mjs`) turns it into photos and albums, and the image service shares that code, so keep it free of dependencies, apart from `index.mjs`'s file reads.
 - Names that say Cloudinary (`src/lib/cloudinary.ts`, `/api/cloudinary/*`, `src/data/cloudinary-manifest.json`) are the current image pipeline under old names. Other systems call those routes, so don't rename them.
