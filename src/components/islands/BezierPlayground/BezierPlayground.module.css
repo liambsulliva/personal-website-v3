@@ -1,4 +1,4 @@
-/* Figma BezierPlayground (51:1551): surface chrome, p16, gap 12. The inner
+/* Figma BezierPlayground (51:1551): surface chrome, p8, gap 12. The inner
    editor follows the site theme: GitHub Light syntax colors in light mode,
    VS Code Dark+ in dark (matching the Shiki code blocks). */
 .root {
@@ -32,8 +32,8 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 16px;
-  border-radius: var(--radius-card);
+  padding: 8px;
+  border-radius: var(--radius-panel);
   overflow: hidden;
   background-color: var(--surface);
   border: 1px solid var(--border);
@@ -72,6 +72,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 4px 4px 0;
 }
 
 .light {
@@ -88,7 +89,7 @@
 }
 
 .editor {
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-card);
   overflow: hidden;
   background-color: var(--bz-editor);
 }
@@ -166,7 +167,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 1rem;
-  padding: 0 1rem 1rem;
+  padding: 0 8px 8px;
   background-color: var(--bz-editor);
 }
 
@@ -177,7 +178,7 @@
 }
 
 .graphWrap {
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--bz-panel-border);
   background: var(--bz-panel);
   padding: 0.5rem;
@@ -218,7 +219,7 @@
 .previewStage {
   flex: 1;
   min-height: 140px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--bz-panel-border);
   background: linear-gradient(180deg, var(--bz-stage-from) 0%, var(--bz-stage-to) 100%);
   display: flex;
@@ -259,7 +260,7 @@
   font-size: 0.8125rem;
   font-weight: 500;
   padding: 0.4rem 0.85rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--bz-button-border);
   background: var(--bz-button-bg);
   color: var(--bz-button-fg);

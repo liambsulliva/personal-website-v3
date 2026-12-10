@@ -275,7 +275,7 @@
   min-width: 0;
   padding: 20px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-panel);
   background: var(--card);
 }
 .editorial-node__step {

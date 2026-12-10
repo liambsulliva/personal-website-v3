@@ -15,10 +15,10 @@ const rows = [
 ];
 ---
 
-<article class="flex h-full w-full min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-6">
+<article class="squishy squishy-tile squishy-card flex h-full w-full min-w-0 flex-col gap-4 rounded-panel border border-border bg-card p-3">
   <Img id={image} alt={imageAlt} sizes="(min-width: 768px) 360px, 100vw" class="rounded-md" />
-  <h3 class="m-0 text-[24px] leading-[1.2] font-bold text-fg">{title}</h3>
-  <div class="flex flex-col gap-3">
+  <h3 class="m-0 px-3 text-[24px] leading-[1.2] font-bold text-fg">{title}</h3>
+  <div class="flex flex-col gap-3 px-3 pb-3">
     {
       rows.map((row) => (
         <div class="grid grid-cols-[22px_minmax(0,1fr)] items-start gap-3">

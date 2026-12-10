@@ -34,7 +34,7 @@ const {
 } = Astro.props;
 ---
 
-<article class="project-card hover-surface relative flex w-full flex-col items-start gap-3 overflow-clip rounded-card border border-border bg-card p-3 text-left no-underline md:flex-row md:gap-6">
+<article class="project-card hover-surface squishy squishy-xl squishy-card relative flex w-full flex-col items-start gap-3 overflow-clip rounded-panel border border-border bg-card p-3 text-left no-underline md:flex-row md:gap-6">
   <div
     class="relative h-[178px] w-full shrink-0 overflow-clip rounded-md bg-skeleton md:h-auto md:min-h-[270px] md:w-[480px] md:self-stretch"
     data-name="media"
@@ -65,7 +65,7 @@ const {
         <h3 class="m-0 text-[24px] leading-[1.2] font-bold text-fg">
           <a
             href={href}
-            class="project-card__link text-fg no-underline"
+            class="project-card__link card-link text-fg no-underline"
             {...external ? { target: "_blank", rel: "noopener noreferrer" } : {}}
           >{title}</a>
         </h3>

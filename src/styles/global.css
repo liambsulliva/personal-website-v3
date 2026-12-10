@@ -156,6 +156,7 @@
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-card: 12px;
+  --radius-panel: 21px; /* 8px media + 12px padding + 1px border */
   --radius-pill: 15px;
 
   --ease-out: var(--ease-out);
@@ -287,8 +288,7 @@ label[for] {
      ~120px nav type → 0.97 (3%)
      ~232px album stacks → 0.96 (4%, Figma AlbumStack 190:586 Pressed)
      ~300px tiles → 0.982 (1.8%)
-     ~700px lightbox photo → 0.989 (1.1%)
-   Cards and timeline rows don't press (§15: lighten/darken only).
+     ~700px lightbox photo, wide cards and timeline rows → 0.989 (1.1%)
    Motion=Off cancels the scale in ReducedMotion.astro (Tailwind would drop it here). */
 .squishy {
   --press-scale: 0.95;
@@ -316,6 +316,18 @@ label[for] {
   transform: scale(var(--press-scale));
   transition-duration: 90ms, var(--motion-fast), var(--motion-fast);
   transition-timing-function: ease-out, var(--ease-out), var(--ease-out);
+}
+
+/* Cards transition only what they paint, so text and theme colors don't lag. */
+.squishy-card {
+  transition-property: transform;
+}
+.squishy-card.hover-surface {
+  transition-property: transform, background-color;
+}
+/* A link or button inside a card presses alone; .card-link is the card's own. */
+.squishy-card:has(:is(a, button):not(.card-link):active) {
+  --press-scale: 1;
 }
 
 /* Gallery → lightbox flyer (islands/lightboxFlight.ts). Sits above the YARL

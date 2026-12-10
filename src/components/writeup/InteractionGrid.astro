@@ -8,7 +8,7 @@ const { items } = Astro.props;
 <div class="grid w-full gap-3 md:grid-cols-3">
   {
     items.map((idea) => (
-      <article class="flex flex-col gap-3 rounded-card border border-border bg-card p-6">
+      <article class="squishy squishy-tile squishy-card flex flex-col gap-3 rounded-panel border border-border bg-card p-6">
         <span class="editorial-node__step">{idea.number}</span>
         <h4 class="m-0 text-[20px] leading-[1.2] font-bold text-fg">{idea.title}</h4>
         {idea.keys && idea.keys.length > 0 && (

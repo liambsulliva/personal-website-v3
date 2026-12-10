@@ -19,7 +19,7 @@ const { nodes, ariaLabel } = Astro.props;
             <path d="M2 12h36M30 4l10 8-10 8" />
           </svg>
         ),
-        <div class="editorial-node">
+        <div class="editorial-node squishy squishy-tile squishy-card">
           <span class="editorial-node__step">{node.step}</span>
           <strong class="editorial-node__title" set:html={node.title} />
           <p class="editorial-node__body" set:html={node.body} />

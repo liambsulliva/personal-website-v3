@@ -69,14 +69,14 @@
     <img
       src={frontSrc}
       alt="Front Cover"
-      class="rounded-r w-full h-full object-cover"
+      class="rounded-r-[5px] w-full h-full object-cover"
     />
   </div>
   <div class="back">
     <img
       src={backSrc}
       alt="Back Cover"
-      class="rounded-r w-full h-full object-cover"
+      class="rounded-r-[5px] w-full h-full object-cover"
     />
   </div>
   <div class="spine" style="display: {spineDisplay};"></div>
@@ -94,6 +94,7 @@
 
 <style>
   .book {
+    --page-radius: calc(5px - 0.525vmin); /* Cover radius less the 1% page inset */
     transform-style: preserve-3d;
     position: relative;
     margin: 5vmin auto;
@@ -175,7 +176,7 @@
     background: #f5f5f5;
     transform: translateZ(-54px);
     box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.1);
-    border-radius: 0 5px 5px 0;
+    border-radius: 0 var(--page-radius) var(--page-radius) 0;
   }
 
   .page {
@@ -189,11 +190,11 @@
     /* Browser Performance Optimization for Chromium, partial support in Firefox */
     will-change: transform;
     /* -------------------------------- */
-    border-radius: 0 5px 5px 0;
+    border-radius: 0 var(--page-radius) var(--page-radius) 0;
   }
 
   .page img {
-    border-radius: 0 5px 5px 0;
+    border-radius: 0 var(--page-radius) var(--page-radius) 0;
   }
 
   @media screen and (max-width: 600px) {

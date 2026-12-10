@@ -22,7 +22,7 @@ const { company, role, dates, href, monogram, logo, whiteLogoOnDark = false, bad
 ---
 
 <div
-  class="timeline-row relative isolate -mx-3 -my-2 flex w-[calc(100%+24px)] items-start gap-3 rounded-card px-3 py-2 no-underline md:items-center md:gap-4"
+  class="timeline-row squishy squishy-xl squishy-card relative isolate -m-2 flex w-[calc(100%+16px)] items-start gap-3 rounded-[20px] p-2 no-underline md:items-center md:gap-4"
   data-name="TimelineRow"
 >
   <div
@@ -55,7 +55,7 @@ const { company, role, dates, href, monogram, logo, whiteLogoOnDark = false, bad
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        class="timeline-row__link text-fg no-underline"
+        class="timeline-row__link card-link text-fg no-underline"
         aria-label={`${company} (opens in a new tab)`}
       >{company}</a>
     </p>
