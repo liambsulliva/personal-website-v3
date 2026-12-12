@@ -5,8 +5,8 @@
 //
 // The cases marked (regression) are the ones a plain adapter swap gets wrong;
 // each fails against such a build (SITE_DIST / SITE_ENTRY in ./site.ts).
-import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { renameSync, writeFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { request as httpRequest, type IncomingHttpHeaders } from "node:http";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -84,6 +84,8 @@ beforeAll(async () => {
   scratch = mkdtempSync(join(tmpdir(), "site-server-"));
   port = await freePort();
   await saveIndex(join(scratch, "index.json"), photoIndex());
+  const snapshot = execFileSync(process.execPath, ["scripts/contentSnapshot.ts"], { cwd: ROOT, encoding: "utf8" });
+  writeFileSync(join(scratch, "content.json"), snapshot.slice(snapshot.indexOf("\n") + 1));
   server = spawn(process.execPath, ["--import", join(ROOT, "tests/build/upstream-stub.ts"), ENTRY], {
     cwd: ROOT,
     env: {
@@ -91,6 +93,7 @@ beforeAll(async () => {
       HOST: "127.0.0.1",
       PORT: String(port),
       PHOTO_INDEX_FILE: join(scratch, "index.json"),
+      CONTENT_SNAPSHOT: join(scratch, "content.json"),
       SITE_SHA: TEST_SHA,
       UPSTREAM_LOG: join(scratch, "upstream.log"),
     },
@@ -163,7 +166,7 @@ describe.skipIf(!RUN)("Node server (server.ts over dist/)", () => {
           expect(res.status, path).toBe(301);
           expect(res.headers.location, path).toBe(to);
         }
-        expect(redirectTargetExists(to), to).toBe(true);
+        if (!redirectTargetExists(to)) expect((await get(to)).status, to).toBe(200);
       });
     }
 
@@ -195,6 +198,21 @@ describe.skipIf(!RUN)("Node server (server.ts over dist/)", () => {
       const res = await get("/me");
       expect(res.status).toBe(200);
       expect(title(res.body)).toMatch(/Liam Sullivan/);
+    });
+
+    it("shows a new job title on the next request", async () => {
+      const file = join(scratch, "content.json");
+      const original = readFileSync(file, "utf8");
+      const snapshot = JSON.parse(original);
+      snapshot.career[0].data.role = "Snapshot test role";
+      try {
+        writeFileSync(file + ".next", JSON.stringify(snapshot));
+        renameSync(file + ".next", file);
+        expect((await get("/career/")).body).toContain("Snapshot test role");
+      } finally {
+        writeFileSync(file + ".next", original);
+        renameSync(file + ".next", file);
+      }
     });
 
     it("renders /writing with the Berlin feed", async () => {

@@ -1,10 +1,12 @@
 ---
+export const prerender = false;
+import { publishedContent } from "../lib/publishedContent";
 /** /career (Figma Subpage / Career 35:1252): 900px timeline, Experience + Education. */
 import { getCollection } from "astro:content";
 import SubpageLayout from "../layouts/SubpageLayout.astro";
 import TimelineRow from "../components/cards/TimelineRow.astro";
 
-const entries = (await getCollection("career")).sort((a, b) => a.data.order - b.data.order);
+const entries = [...(publishedContent()?.career ?? await getCollection("career"))].sort((a, b) => a.data.order - b.data.order);
 const groups = [
   { label: "Experience", rows: entries.filter((e) => e.data.kind === "experience") },
   { label: "Education", rows: entries.filter((e) => e.data.kind === "education") },

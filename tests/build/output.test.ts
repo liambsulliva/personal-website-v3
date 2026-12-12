@@ -16,9 +16,6 @@ describe.skipIf(!BUILT)("Prerendered output", () => {
       "404.html",
       "maintenance/index.html",
       "me/index.html",
-      "career/index.html",
-      "engineering/index.html",
-      "design/index.html",
     ]) {
       expect(existsSync(join(STATIC, page)), page).toBe(true);
     }

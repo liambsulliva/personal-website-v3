@@ -1,3 +1,4 @@
+import { publishedContent } from "./publishedContent";
 import { getCollection, getEntry, type CollectionEntry } from "astro:content";
 
 export type Wing = "engineering" | "design" | "writing";
@@ -73,11 +74,9 @@ export function sortSection(section: SectionConfig, entries: Entry[]) {
  * entries are left out entirely.
  */
 export async function getWing(wing: Wing) {
-  const [entries, config] = await Promise.all([
-    getCollection("entries", ({ data }) => data.wing === wing && !data.hidden),
-    getEntry("sections", wing),
-  ]);
-  const configs = config?.data.sections ?? [];
+  const snapshot = publishedContent();
+  const entries = (snapshot?.entries ?? await getCollection("entries")).filter(({ data }) => data.wing === wing && !data.hidden);
+  const configs = snapshot?.sections[wing] ?? (await getEntry("sections", wing))?.data.sections ?? [];
   const keys = new Set(configs.map((s) => s.key));
   const stray = entries.filter((e) => !keys.has(e.data.section));
   if (stray.length) {
