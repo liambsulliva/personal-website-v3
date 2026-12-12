@@ -1,0 +1,12 @@
+---
+import BrandingPhotoAlbumIsland from "../islands/BrandingPhotoAlbum.tsx";
+import { albumPhotos } from "../../lib/cloudinary";
+
+interface Props {
+  photos: { id: string; alt: string }[];
+}
+
+const photos = albumPhotos(Astro.props.photos);
+---
+
+<BrandingPhotoAlbumIsland client:visible photos={photos} />

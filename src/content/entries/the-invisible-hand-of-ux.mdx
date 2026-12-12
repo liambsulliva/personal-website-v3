@@ -17,18 +17,6 @@ timeline: [3 Months]
 subtitle: A Design Narrative - April 2026
 ---
 
-import PDFCarousel from "../../components/islands/PDFCarousel.tsx";
-import BezierPlayground from "../../components/islands/BezierPlayground/BezierPlayground.tsx";
-import BrandingPhotoAlbum from "../../components/islands/BrandingPhotoAlbum.tsx";
-import WindowChrome from "../../components/islands/WindowChrome/WindowChrome.tsx";
-import { albumPhotos } from "../../lib/cloudinary";
-
-export const brandingPhotos = albumPhotos([
-  { id: "site/projects/the-invisible-hand-of-ux/banner-raster", alt: "The Invisible Hand of UX — black and white wordmark banner" },
-  { id: "site/projects/the-invisible-hand-of-ux/print-logo-raster", alt: "The Invisible Hand of UX — print logo" },
-  { id: "site/projects/the-invisible-hand-of-ux/banner-color", alt: "The Invisible Hand of UX — color banner" },
-]);
-
 <SectionHeading id="overview" eyebrow="Overview" title="A learning wiki that shows UX patterns instead of naming them" />
 
 The Invisible Hand of UX is built for the rest of us. The people that are tired of designer jargon and just want to know why their apps feel "off". It uses curated demos to illustrate the considerations that go into the apps we use every day. Where possible, this project seeks to *show, not tell*.
@@ -38,7 +26,7 @@ In a sense, the project is a meta-exploration of trends in User Interfaces (UIs)
 <SectionHeading id="proposal" eyebrow="Proposal" toc="Pitch" title="Hands-on demos over UX jargon" />
 
 <CaptionedFigure caption="The Original Pitch Deck.">
-  <PDFCarousel client:visible src="/pitch-deck.pdf" aspectRatio={16 / 9} />
+  <PDFCarousel src="/pitch-deck.pdf" aspectRatio={16 / 9} />
 </CaptionedFigure>
 
 In my work for the [Design Club @ Pitt](https://www.instagram.com/designclubpitt/), I noticed that while members were able to see the value in the concepts I taught on principle, they struggled with properly internalizing those terms and applying them to their own work.
@@ -66,7 +54,11 @@ This had the pleasant side effect of shifting the project's focus from that of a
 I wanted to imply that the interface is the one "in charge" of the user's experience. That the website itself will poke and prod at you until it gets its way. This "hand" of design is not to be underestimated, even if it's technically possible to sidestep the heuristic traps it throws at you. This is where the "shooting through the text" concept came from.
 
 <CaptionedFigure caption="The branding evolution.">
-  <BrandingPhotoAlbum client:visible photos={brandingPhotos} />
+  <BrandingPhotoAlbum photos={[
+    { id: "site/projects/the-invisible-hand-of-ux/banner-raster", alt: "The Invisible Hand of UX — black and white wordmark banner" },
+    { id: "site/projects/the-invisible-hand-of-ux/print-logo-raster", alt: "The Invisible Hand of UX — print logo" },
+    { id: "site/projects/the-invisible-hand-of-ux/banner-color", alt: "The Invisible Hand of UX — color banner" },
+  ]} />
 </CaptionedFigure>
 
 I implemented the blue color palette after looking over the aesthetic of denim brands. [Old Navy](https://www.oldnavy.com/) and the [Gap](https://www.gap.com/) were major influences on the visual style of the project. Using solid opaque blues, especially in the dark mode, project a sense of depth and sophistication, without being monochrome and boring to look at. The contrast between those colors and the inclusion of the mickey hand gives the project a balance of depth and playfulness.
@@ -129,7 +121,7 @@ There are a couple pieces to this. To start, the `@keyframes` bit defines the in
 
 The part that makes it actually *springy* is in the `cubic-bezier(x1, y1, x2, y2)` bit. This function defines the way time progresses through the animation. The `x1` determines when the motion starts accelerating, the `y1` determines how aggressively it launches, the `x2` determines when the animation starts settling down, and the `y2` determines where it ends up. Try it for yourself here!
 
-<BezierPlayground client:visible />
+<BezierPlayground />
 
 #### Colors
 

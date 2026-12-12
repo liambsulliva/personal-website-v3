@@ -1,0 +1,10 @@
+---
+import WindowChromeIsland from "../islands/WindowChrome/WindowChrome.tsx";
+
+interface Props {
+  title?: string;
+  className?: string;
+}
+---
+
+<WindowChromeIsland {...Astro.props}><slot /></WindowChromeIsland>

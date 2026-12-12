@@ -24,6 +24,10 @@ import ProsConsCard from "./ProsConsCard.astro";
 import PhoneMockup from "./PhoneMockup.astro";
 import FigmaEmbed from "./FigmaEmbed.astro";
 import Video from "./Video.astro";
+import PDFCarousel from "./PDFCarousel.astro";
+import BezierPlayground from "./BezierPlayground.astro";
+import BrandingPhotoAlbum from "./BrandingPhotoAlbum.astro";
+import WindowChrome from "./WindowChrome.astro";
 
 export const mdxComponents = {
   SectionHeading,
@@ -51,4 +55,8 @@ export const mdxComponents = {
   PhoneMockup,
   FigmaEmbed,
   Video,
+  PDFCarousel,
+  BezierPlayground,
+  BrandingPhotoAlbum,
+  WindowChrome,
 };

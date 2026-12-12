@@ -16,7 +16,13 @@ timeline: ["Started: Dec 2024", "Expanded: May–Jun 2026"]
 subtitle: A Minimalist Home Menu for Nintendo Switch - December 2024
 ---
 
-export const overviewCopy = [
+<SectionHeading id="overview" eyebrow="Overview" title="A minimalist home menu for Nintendo Switch" />
+
+This Nintendo Switch App Launcher is a minimalist implementation of a traditional home menu. It relies on the JavaScript library nx.js, built by TooTallNate, to render React components to a generic canvas element through the react-tela library.
+
+While the react-tela framework itself is runtime-agnostic, it was the only way I could find to run the JSX runtime on the Nintendo Switch. Even though this interface relies on minimal reactivity, I thought the concept of running a React app on a console was interesting enough to be worth exploring.
+
+<CopyGrid items={[
   {
     label: "Low-Level Control",
     body: "The framework gave me shockingly low-level access to the hardware. Through the Canvas API, I was able to draw pixels and shapes directly to the screen instead of interacting with a Document Object Model (DOM), like in traditional JavaScript.",
@@ -29,15 +35,23 @@ export const overviewCopy = [
     label: "React Tooling",
     body: "React's declarative UI feels like a natural fit for a quick and dirty app like this. Reacting to state changes felt far more natural to work with than manually updating the UI, especially when it came to handling controller input.",
   },
-];
+]} />
 
-export const overviewStats = [
+<StatsGrid stats={[
   { value: "92", label: "total commits" },
   { value: "4", label: "total bursts of freeform work" },
   { value: "1", label: "UI shared between the Nintendo Switch and browser" },
-];
+]} note="(as of June 2026)" />
 
-export const pipelineNodes = [
+<SectionHeading id="context" eyebrow="Context" title="The React I remember, but without strings attached" />
+
+In the Winter of 2024, I found myself with a full break from school for the holidays and a lot of time to kill. It made sense to start working on something new that I could show off, while also keeping the scope small enough that I could realistically finish the thing by the end of the break.
+
+I had already been pretty invested in the world of Nintendo homebrew by this point. I had custom firmware running on not just my switch, but pretty much every Nintendo console I owned (Wii, DSI, 3DS, and Wii U). So I really liked the idea of taking a stab at building an app for a Nintendo console. However, I found the typical options to be a little lacking. Working with C/C++ seemed like it would be too much of a pain to get started, and I didn't want to spend too much time tinkering with the low-level details of the console's APIs in order to build a simple app.
+
+While JavaScript may not be an obvious choice, it's actually relatively fast compared to other high level options like Python, and its frontend ecosystem plays well with UI development. Ultimately, nx.js ended up being amazing for those reasons.
+
+<Pipeline nodes={[
   {
     step: "01 - Source",
     title: "React Components",
@@ -53,9 +67,39 @@ export const pipelineNodes = [
     title: "Canvas2D",
     body: "The <code>render</code> function paints straight onto the Switch's screen.",
   },
-];
+]} ariaLabel="React tree rendered by react-tela directly to a Canvas2D screen surface, with no browser DOM">
+  <CodeExampleGrid>
+    <CodeExample label="Data model" title="Iterating through the Switch's app catalog" lede="The launcher reads the Switch's app catalog and filters out any apps that don't have an icon pre-defined, as those applications are likely corrupt or missing.">
 
-export const phases = [
+```javascript
+const switchApps = Array.from(Switch.Application).filter(
+  (app) => app.icon
+);
+```
+
+    </CodeExample>
+    <CodeExample label="Bitmap icons" title="Decoding individual box art for the canvas" lede="The launcher then decodes the box art for each app and stores it in a bitmap for the Canvas API to render onto the screen.">
+
+```javascript
+for (const app of switchApps) {
+  let img;
+  if (app.icon) {
+    img = await createImageBitmap(new Blob([app.icon]));
+  }
+  if (!img) continue;
+  //...
+}
+```
+
+    </CodeExample>
+  </CodeExampleGrid>
+</Pipeline>
+
+<SectionHeading id="timeline" eyebrow="Project timeline" toc="Timeline" title="Four bursts across 92 commits" />
+
+This timeline groups the four biggest sprints of the project with the features that were shipped in each.
+
+<PhaseTimeline phases={[
   {
     date: "December 2024",
     label: "First build",
@@ -129,9 +173,17 @@ export const phases = [
       "fix virtual-keyboard lifecycle crash after RAWG loading",
     ],
   },
-];
+]} />
 
-export const architectureCopy = [
+<SectionHeading id="development" eyebrow="Development" title="One interface pipeline, two execution environments" />
+
+The development process was a bit of a rollercoaster. I started out by trying to use the Canvas API directly, but it was a bit of a pain to work with. I ended up using the react-tela library to render the React components to a canvas, which was a lot easier to work with.
+
+The same React tree that runs on Switch is available in the interactive browser preview at the top of this page. Game metadata is fetched through a server-side RAWG proxy, so the API key never ships to the browser.
+
+<ArchitectureFigure />
+
+<CopyGrid items={[
   {
     label: "Catalog and layout",
     body: "I also had to become familiar with the Switch.Application API. It reads the switch's app titles, authors, and box art from the Switch's app catalog. Each image renders exactly 40 pixels away from each other so that the grid can fit exactly 4 apps across the Switch's 1280 pixel width screen.",
@@ -140,9 +192,13 @@ export const architectureCopy = [
     label: "Input and selection chrome",
     body: "Controller inputs are handled by a custom hook that listens for button presses and updates the UI accordingly. It listens for both left and right directional inputs on the stick and D-pad, as well as detecting shoulder buttons to quickly swap pages. It also listens for the A button to launch whatever app is selected.",
   },
-];
+]} columns={2} />
 
-export const completedFeatures = [
+<SectionHeading id="final-build" eyebrow="Final Build" title="What the project supports today" />
+
+The project leads with a modular presentation, giving the user options to switch between different views. Users can display their games in a row, a grid, or a list. They can also search for games by title, genre, or tag. While the rich details panel is the highlighted feature, it can be freely disabled if the user prefers a more minimal approach.
+
+<FeatureInventory features={[
   { title: "Grid + compact list", description: "Controller, touch, and shoulder-button navigation" },
   { title: "Search + tags", description: "Full-text filtering, tag chips, and autocomplete" },
   { title: "Metadata cache + editing", description: "Offline resume, refresh, and per-title overrides" },
@@ -150,9 +206,11 @@ export const completedFeatures = [
   { title: "Photo album", description: "Grid browsing, lightbox navigation, and delete confirmation" },
   { title: "Web shortcut", description: "System browser handoff through the Switch's native web browser shortcut" },
   { title: "Browser preview", description: "Vite, nx.js port, keyboard gamepad, and mouse touch" },
-];
+]} />
 
-export const interactionIdeas = [
+<Figure id="site/projects/switch-react-menu/rich-details" alt="Nintendo Switch mockup showing the completed rich-details interface" caption="The rich-details view allows users to see more information about the given game they're playing, courtesy of RAWG." />
+
+<InteractionGrid items={[
   {
     number: "01",
     title: "Keyboard as gamepad",
@@ -178,76 +236,4 @@ export const interactionIdeas = [
     detail:
       "The rich detail panel gives the menu some color, while giving users more information about the game(s) they're playing.",
   },
-];
-
-<SectionHeading id="overview" eyebrow="Overview" title="A minimalist home menu for Nintendo Switch" />
-
-This Nintendo Switch App Launcher is a minimalist implementation of a traditional home menu. It relies on the JavaScript library nx.js, built by TooTallNate, to render React components to a generic canvas element through the react-tela library.
-
-While the react-tela framework itself is runtime-agnostic, it was the only way I could find to run the JSX runtime on the Nintendo Switch. Even though this interface relies on minimal reactivity, I thought the concept of running a React app on a console was interesting enough to be worth exploring.
-
-<CopyGrid items={overviewCopy} />
-
-<StatsGrid stats={overviewStats} note="(as of June 2026)" />
-
-<SectionHeading id="context" eyebrow="Context" title="The React I remember, but without strings attached" />
-
-In the Winter of 2024, I found myself with a full break from school for the holidays and a lot of time to kill. It made sense to start working on something new that I could show off, while also keeping the scope small enough that I could realistically finish the thing by the end of the break.
-
-I had already been pretty invested in the world of Nintendo homebrew by this point. I had custom firmware running on not just my switch, but pretty much every Nintendo console I owned (Wii, DSI, 3DS, and Wii U). So I really liked the idea of taking a stab at building an app for a Nintendo console. However, I found the typical options to be a little lacking. Working with C/C++ seemed like it would be too much of a pain to get started, and I didn't want to spend too much time tinkering with the low-level details of the console's APIs in order to build a simple app.
-
-While JavaScript may not be an obvious choice, it's actually relatively fast compared to other high level options like Python, and its frontend ecosystem plays well with UI development. Ultimately, nx.js ended up being amazing for those reasons.
-
-<Pipeline nodes={pipelineNodes} ariaLabel="React tree rendered by react-tela directly to a Canvas2D screen surface, with no browser DOM">
-  <CodeExampleGrid>
-    <CodeExample label="Data model" title="Iterating through the Switch's app catalog" lede="The launcher reads the Switch's app catalog and filters out any apps that don't have an icon pre-defined, as those applications are likely corrupt or missing.">
-
-```javascript
-const switchApps = Array.from(Switch.Application).filter(
-  (app) => app.icon
-);
-```
-
-    </CodeExample>
-    <CodeExample label="Bitmap icons" title="Decoding individual box art for the canvas" lede="The launcher then decodes the box art for each app and stores it in a bitmap for the Canvas API to render onto the screen.">
-
-```javascript
-for (const app of switchApps) {
-  let img;
-  if (app.icon) {
-    img = await createImageBitmap(new Blob([app.icon]));
-  }
-  if (!img) continue;
-  //...
-}
-```
-
-    </CodeExample>
-  </CodeExampleGrid>
-</Pipeline>
-
-<SectionHeading id="timeline" eyebrow="Project timeline" toc="Timeline" title="Four bursts across 92 commits" />
-
-This timeline groups the four biggest sprints of the project with the features that were shipped in each.
-
-<PhaseTimeline phases={phases} />
-
-<SectionHeading id="development" eyebrow="Development" title="One interface pipeline, two execution environments" />
-
-The development process was a bit of a rollercoaster. I started out by trying to use the Canvas API directly, but it was a bit of a pain to work with. I ended up using the react-tela library to render the React components to a canvas, which was a lot easier to work with.
-
-The same React tree that runs on Switch is available in the interactive browser preview at the top of this page. Game metadata is fetched through a server-side RAWG proxy, so the API key never ships to the browser.
-
-<ArchitectureFigure />
-
-<CopyGrid items={architectureCopy} columns={2} />
-
-<SectionHeading id="final-build" eyebrow="Final Build" title="What the project supports today" />
-
-The project leads with a modular presentation, giving the user options to switch between different views. Users can display their games in a row, a grid, or a list. They can also search for games by title, genre, or tag. While the rich details panel is the highlighted feature, it can be freely disabled if the user prefers a more minimal approach.
-
-<FeatureInventory features={completedFeatures} />
-
-<Figure id="site/projects/switch-react-menu/rich-details" alt="Nintendo Switch mockup showing the completed rich-details interface" caption="The rich-details view allows users to see more information about the given game they're playing, courtesy of RAWG." />
-
-<InteractionGrid items={interactionIdeas} />
+]} />
