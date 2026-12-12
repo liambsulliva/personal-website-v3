@@ -30,6 +30,18 @@ liambsullivan.com. The global rules in `~/.dotagents/AGENTS.md` apply. This file
 - Media the site serves (PDFs, images, fonts) isn't in this repo. `.gitignore` covers its paths; never commit a file there. A build and the tests need those files in place.
 - Content comes from the cms-dashboard repo, which commits `src/content/` and the manifest. A schema change in `src/content.config.ts` needs the matching change there.
 
+## Interactive components in write-ups
+
+- The dashboard refuses to publish a write-up with `import`, `export` or a `{…}` expression, because MDX runs those when the site builds. A tag's props must be plain values: strings, numbers, booleans, and arrays or objects of those (`items={[{ label: "…" }]}`, `aspectRatio={16 / 9}`).
+- So a write-up never imports a component. Every component a write-up uses is registered in `mdxComponents` in `src/components/writeup/index.ts`, and the write-up uses the bare tag.
+- To add an interactive component, in this order:
+  1. Write the React island in `src/components/islands/`.
+  2. Add a wrapper `src/components/writeup/<Name>.astro` that renders the island with `client:visible` and passes `Astro.props` through, then register it in `mdxComponents`. Astro ignores `client:*` on a registered component, so the wrapper does the hydrating and the write-up never writes `client:visible`. Push this before any write-up uses the tag, or the build fails on an unknown component.
+  3. In cms-dashboard, add the name to `SITE_ISLANDS` in `app/utils/mdxSnippets.ts`, so the editor accepts the tag and the write-up preview shows a placeholder for it. A static component the preview can render goes in `KNOWN_COMPONENTS` and the preview's components instead. Add an entry to `MDX_SNIPPETS` too if it belongs in the editor's insert menu.
+  4. Use the tag in a write-up through the dashboard.
+- Work that has to run, such as fetching photos or reading `src/data/`, goes in the wrapper, never in the write-up. `BrandingPhotoAlbum.astro` takes a plain `{ id, alt }` list and calls `albumPhotos` itself.
+- Keep the wrapper's CSS small and scoped. A registered wrapper's CSS ships with every write-up, not only the ones that use it.
+
 # 5. Deployment
 
 - A push to `main` is a production deploy, live about 10 minutes later. A failed build or check leaves the previous version serving.
